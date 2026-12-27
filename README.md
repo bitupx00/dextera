@@ -3,12 +3,13 @@
 </p>
 <h1 align="center">Dextera</h1>
 <p align="center"><strong>Beautiful hands for your desktop.</strong></p>
-<p align="center">An autonomous desktop agent that sees, reasons and acts — on Hyprland/Wayland, with any AI model or CLI agent.</p>
+<p align="center">An autonomous desktop agent that sees, reasons and acts — on Hyprland/Wayland, with any AI model or CLI agent.<br><sub>Written in Rust: native Wayland hands, one static binary, no Python runtime.</sub></p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="docs/assets/badges/license-mit.svg"></a>
   <img alt="Tests" src="docs/assets/badges/tests-en.svg">
-  <img alt="Python" src="docs/assets/badges/python.svg">
+  <img alt="Rust" src="docs/assets/badges/rust.svg">
+  <img alt="Tests" src="docs/assets/badges/tests-rust.svg">
   <img alt="Compositor" src="docs/assets/badges/hyprland.svg">
   <img alt="Brains" src="docs/assets/badges/brains-en.svg">
   <a href="README.es.md"><img alt="Español" src="docs/assets/badges/readme-es.svg"></a>
@@ -37,16 +38,19 @@ Most "computer-use" agents are cloud services that screenshot your desktop and s
 
 ## Install
 
-Arch / Omarchy / CachyOS:
+**From source (Rust, recommended):**
 
 ```bash
-sudo pacman -S --needed grim wtype
+sudo pacman -S --needed rust wayland xkbcommon   # or your distro's equivalents
 git clone https://github.com/bitupx00/dextera && cd dextera
-pip install -e '.[guide]'
-dextera doctor && dextera hands-test
+cargo build --release
+install -m755 target/release/dextera target/release/hands-test ~/.local/bin/
+dextera doctor && dextera hands-test             # real tests on your desktop
 ```
 
-Other distros: install `grim`, `wtype`, Hyprland (or any wlroots compositor) and `pip install pywayland`.
+No root, no Python, no `wtype`/`grim`: the pointer, keyboard and screen capture speak Wayland natively (`zwlr_virtual_pointer`, `zwp_virtual_keyboard`, `zwlr_screencopy`) and Hyprland is driven over its IPC socket.
+
+The original Python implementation lives in `src/dextera/` as the audited reference (same memory files, same behaviour) — see *Status*.
 
 ## Quick start
 
@@ -61,7 +65,7 @@ api_key_env = "Z_AI_API_KEY"
 
 ```bash
 export Z_AI_API_KEY=...
-dextera ui &                                   # dashboard
+dextera ui &                                   # dashboard (Rust binary, assets embedded)
 dextera autonomous "Open Firefox and search for Hyprland" --target-app firefox
 ```
 
@@ -106,7 +110,7 @@ flowchart LR
   R[web_search / web_read] --> B
 ```
 
-Every turn the brain returns **one** action — `click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`… The loop executes it only if the target app is in front, verifies the effect on the next screenshot, and records an event for the dashboard. The full schema lives in `src/dextera/brain/actions.py`.
+Every turn the brain returns **one** action — `click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`… The loop executes it only if the target app is in front, verifies the effect on the next screenshot, and records an event for the dashboard. The full schema lives in `crates/dextera-brain/src/actions.rs`.
 
 <details>
 <summary><strong>Decision policy</strong> (what "conscious" means here)</summary>
@@ -146,19 +150,19 @@ The system prompt encodes rules that were each earned in real sessions:
 
 ## Status
 
-Thoroughly tested on **Hyprland 0.57.2 + Omarchy/CachyOS** (Wayland, NVIDIA, dual 1920×1080). Sway and other wlroots compositors should work with the same protocols; GNOME/KDE and Windows/macOS are planned adapters (see roadmap). Known limits: monitor scale 1; guide mode draws on a screenshot (live overlay pending); no voice yet.
+Thoroughly tested on **Hyprland 0.57.2 + Omarchy/CachyOS** (Wayland, NVIDIA, dual 1920×1080). Sway and other wlroots compositors should work with the same protocols; GNOME/KDE and Windows/macOS are planned adapters (see roadmap). Known limits: monitor scale 1; `guide` (annotated screenshot) is still Python-only; no voice yet. Hyprland ≥ 0.57 expects evdev keycodes for its virtual keyboard — Dextera handles this automatically.
 
 We document our failures as carefully as our wins — the RimWorld sessions, collapses included, are in `docs/postmortem-rimworld.md`.
 
 ```bash
-python -m pytest tests/            # 69 unit tests
-dextera hands-test                 # 6 safe real tests on your desktop
-python tests/integration_grid.py   # pixel-exact 2×2 window grid
+cargo test --workspace             # parser, policy grid, web, memory
+dextera hands-test                 # 6 real tests on your desktop (pointer, keyboard, windows, capture)
+python -m pytest tests/            # legacy Python suite (69) — kept as the audited reference
 ```
 
 ## Roadmap · Contribute · Support
 
-- **Roadmap** — per-OS hands adapters (GNOME/KDE Wayland, Windows, macOS, Android via scrcpy) on the same `hands` API: `docs/ROADMAP.md`.
+- **Roadmap** — `guide` in Rust, live overlay, per-OS hands adapters (GNOME/KDE Wayland, Windows, macOS, Android via scrcpy) on the same `hands` API: `docs/ROADMAP.md`.
 - **Contribute** — we're looking for collaborators and maintainers, especially Windows/macOS, CI and decision policies backed by real sessions: `CONTRIBUTING.md`.
 - **Support** — GitHub Sponsors or PayPal. Funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
 
@@ -170,3 +174,5 @@ python tests/integration_grid.py   # pixel-exact 2×2 window grid
 ## License
 
 MIT — Bitupx 2026. Built on Omarchy, with care and adapters for everything.
+
+<p align="center"><sub>Logo and emblem by Bitupx. Dextera is not affiliated with any AI provider.</sub></p>

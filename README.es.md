@@ -3,12 +3,13 @@
 </p>
 <h1 align="center">Dextera</h1>
 <p align="center"><strong>Hermosas manos para tu escritorio.</strong></p>
-<p align="center">Un agente de escritorio autónomo que ve, razona y actúa — en Hyprland/Wayland, con cualquier modelo de IA o agente CLI.</p>
+<p align="center">Un agente de escritorio autónomo que ve, razona y actúa — en Hyprland/Wayland, con cualquier modelo de IA o agente CLI.<br><sub>Escrito en Rust: manos Wayland nativas, un solo binario, sin runtime de Python.</sub></p>
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: MIT" src="docs/assets/badges/licencia-mit.svg"></a>
   <img alt="Tests" src="docs/assets/badges/tests-es.svg">
-  <img alt="Python" src="docs/assets/badges/python.svg">
+  <img alt="Rust" src="docs/assets/badges/rust.svg">
+  <img alt="Tests" src="docs/assets/badges/tests-rust.svg">
   <img alt="Compositor" src="docs/assets/badges/hyprland.svg">
   <img alt="Cerebros" src="docs/assets/badges/brains-es.svg">
   <a href="README.md"><img alt="English" src="docs/assets/badges/readme-en.svg"></a>
@@ -37,16 +38,19 @@ La mayoría de los agentes "computer-use" son servicios en la nube que capturan 
 
 ## Instalación
 
-Arch / Omarchy / CachyOS:
+**Desde fuente (Rust, recomendado):**
 
 ```bash
-sudo pacman -S --needed grim wtype
+sudo pacman -S --needed rust wayland xkbcommon   # o los equivalentes de tu distro
 git clone https://github.com/bitupx00/dextera && cd dextera
-pip install -e '.[guide]'
-dextera doctor && dextera hands-test
+cargo build --release
+install -m755 target/release/dextera target/release/hands-test ~/.local/bin/
+dextera doctor && dextera hands-test             # pruebas reales en tu escritorio
 ```
 
-Otras distros: instala `grim`, `wtype`, Hyprland (o cualquier compositor wlroots) y `pip install pywayland`.
+Sin root, sin Python, sin `wtype`/`grim`: el puntero, el teclado y la captura hablan Wayland de forma nativa (`zwlr_virtual_pointer`, `zwp_virtual_keyboard`, `zwlr_screencopy`) y Hyprland se maneja por su socket IPC.
+
+La implementación original en Python vive en `src/dextera/` como referencia auditada (mismos archivos de memoria, mismo comportamiento) — ver *Estado*.
 
 ## Inicio rápido
 
@@ -106,7 +110,7 @@ flowchart LR
   R[web_search / web_read] --> B
 ```
 
-Cada turno el cerebro devuelve **una** acción — `click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`… El bucle la ejecuta solo si la app objetivo está delante, verifica el efecto en la siguiente captura y registra un evento para el panel. El esquema completo está en `src/dextera/brain/actions.py`.
+Cada turno el cerebro devuelve **una** acción — `click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`… El bucle la ejecuta solo si la app objetivo está delante, verifica el efecto en la siguiente captura y registra un evento para el panel. El esquema completo está en `crates/dextera-brain/src/actions.rs`.
 
 <details>
 <summary><strong>Política de decisión</strong> (qué significa "consciente" aquí)</summary>
@@ -146,19 +150,19 @@ El system prompt codifica reglas ganadas en sesiones reales:
 
 ## Estado
 
-Probado a fondo en **Hyprland 0.57.2 + Omarchy/CachyOS** (Wayland, NVIDIA, dual 1920×1080). Sway y otros compositores wlroots deberían funcionar con los mismos protocolos; GNOME/KDE y Windows/macOS son adaptadores planeados (ver roadmap). Límites conocidos: escala de monitor 1; el modo guía dibuja sobre una captura (overlay en vivo pendiente); sin voz aún.
+Probado a fondo en **Hyprland 0.57.2 + Omarchy/CachyOS** (Wayland, NVIDIA, dual 1920×1080). Sway y otros compositores wlroots deberían funcionar con los mismos protocolos; GNOME/KDE y Windows/macOS son adaptadores planeados (ver roadmap). Límites conocidos: escala de monitor 1; `guide` (captura anotada) aún solo en Python; sin voz aún. Hyprland ≥ 0.57 espera keycodes evdev en su teclado virtual — Dextera lo maneja solo.
 
 Documentamos los fracasos con el mismo cuidado que los logros — las sesiones de RimWorld, colapsos incluidos, están en `docs/postmortem-rimworld.md`.
 
 ```bash
-python -m pytest tests/            # 69 tests unitarios
-dextera hands-test                 # 6 pruebas reales seguras en tu escritorio
-python tests/integration_grid.py   # cuadrícula 2×2 de ventanas exacta al píxel
+cargo test --workspace             # parser, rejilla, web, memoria
+dextera hands-test                 # 6 pruebas reales en tu escritorio (puntero, teclado, ventanas, captura)
+python -m pytest tests/            # suite legacy de Python (69) — referencia auditada
 ```
 
 ## Roadmap · Contribuir · Apoyar
 
-- **Roadmap** — adaptadores de manos por SO (GNOME/KDE Wayland, Windows, macOS, Android vía scrcpy) sobre la misma API de `hands`: `docs/ROADMAP.md`.
+- **Roadmap** — `guide` en Rust, overlay en vivo, adaptadores de manos por SO (GNOME/KDE Wayland, Windows, macOS, Android vía scrcpy) sobre la misma API de `hands`: `docs/ROADMAP.md`.
 - **Contribuir** — buscamos colaboradores y maintainers, sobre todo Windows/macOS, CI y políticas de decisión con evidencia de sesiones reales: `CONTRIBUTING.md`.
 - **Apoyar** — GitHub Sponsors o PayPal. Los fondos van a los adaptadores multi-OS y CI con escritorio real. Todo sigue siendo MIT.
 
