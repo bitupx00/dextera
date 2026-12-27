@@ -207,7 +207,9 @@ pub fn run(task: &str, opts: &RunOpts) -> Result<()> {
                 "click" | "double_click" | "move_cursor" => format!("{}@{},{}", action.kind, action.get_i64("x").unwrap_or(0) / 20, action.get_i64("y").unwrap_or(0) / 20),
                 other => other.to_string(),
             };
-            let same = recent.iter().filter(|x| *x == &sig).count();
+            // un reintento CONTADO (dado, "intento 2/8") es deliberado: no es estancamiento
+            let counted_retry = action.note().map(|n| n.contains("Tirada") || n.contains("tirada") || n.contains("intento") || n.contains("/8") || n.contains("reroll")).unwrap_or(false);
+            let same = if counted_retry { 0 } else { recent.iter().filter(|x| *x == &sig).count() };
             recent.push(sig.clone());
             if recent.len() > 6 { recent.remove(0); }
             if same >= 3 && stall_injections < 6 {
