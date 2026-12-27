@@ -145,6 +145,15 @@ python tests/integration_grid.py # cuadricula 2x2 de ventanas exacta al pixel
 
 Auditorias adversariales multi-agente aplicadas: ver `docs/auditoria/`.
 
+## Roadmap, colaborar y apoyar
+
+- **Roadmap** (`docs/ROADMAP.md`): adaptadores de manos por SO (GNOME/KDE
+  Wayland, Windows, macOS, Android via scrcpy) sobre la misma API de `hands`.
+- **Contribuir** (`CONTRIBUTING.md`): buscamos colaboradores y maintainers,
+  sobre todo para Windows/macOS, CI y politicas de decision con evidencia real.
+- **Apoyar**: `github.com/sponsors/bitupx00` — el financiamiento va a los
+  adaptadores multi-OS y CI con escritorio real. Todo sigue siendo MIT.
+
 ## Licencia
 
 MIT — Bitupx 2026. Hecho en Omarchy, con cariño y adaptadores para todo.
