@@ -83,6 +83,9 @@ class DriveLoop:
                 mem_block = self.memory.render()
                 if mem_block:
                     prompt_task += "\n\n" + mem_block
+                    self._log(f"[turno {turn}] memoria inyectada: "
+                              f"{len(self.memory.lessons)} lecciones, "
+                              f"{len(self.memory.notes)} notas ({len(mem_block)} chars)")
             raw = None
             for intento, espera in enumerate((5, 15, 30), 1):
                 try:
