@@ -163,7 +163,7 @@ python tests/integration_grid.py   # pixel-exact 2×2 window grid
 - **Support** — GitHub Sponsors or PayPal. Funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
 
 <p align="center">
-  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=github-sponsors"></a>
+  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=githubsponsors"></a>
   <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"></a>
 </p>
 

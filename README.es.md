@@ -163,7 +163,7 @@ python tests/integration_grid.py   # cuadrícula 2×2 de ventanas exacta al píx
 - **Apoyar** — GitHub Sponsors o PayPal. Los fondos van a los adaptadores multi-OS y CI con escritorio real. Todo sigue siendo MIT.
 
 <p align="center">
-  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=github-sponsors"></a>
+  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=githubsponsors"></a>
   <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"></a>
 </p>
 
