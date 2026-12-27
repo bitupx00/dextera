@@ -66,6 +66,23 @@ dextera doctor                                    # diagnostico
 dextera hands-test                                # 6 pruebas reales seguras
 ```
 
+## Sistema autónomo (agente + supervisor + memoria + HUD)
+
+```bash
+dextera autonomous "objetivo en lenguaje natural"   # agente + supervisor en un proceso
+dextera hud                                        # barra de control flotante arriba
+```
+
+- **Memoria de automejora**: lecciones persistentes (`~/.config/dextera/lessons.json`,
+  recargadas cada turno) + notas de trabajo del modelo (campo `note`).
+- **Supervisor en vivo** (`dextera watch` o dentro de `autonomous`): audita la
+  pantalla cada 40 s y, si te ve atascar, te inyecta la corrección al turno siguiente.
+- **Autorreflexión**: al terminar cada intento extrae lecciones de sus fallos.
+- **Investigación web propia**: acciones `web_search` / `web_read` (wiki del juego,
+  Wikipedia, lectura de páginas) — si no sabe algo, lo busca.
+- **HUD**: estado/turno/objetivo, Pausa, Detener, instrucciones en vivo y visor de
+  lecciones. Atajos globales de Hyprland: **F1 ayuda · F2 pausa/reanudar · F3 detener**.
+
 ## Como funciona (bucle percibir → decidir → actuar → verificar)
 
 1. **Ver**: `grim` captura el layout completo (coords globales).
@@ -121,9 +138,12 @@ src/deft/
 ## Pruebas
 
 ```bash
-python -m pytest tests/        # 35+ unitarias (parser acciones, IPC, bucle, adaptador CLI)
+python -m pytest tests/        # 56 unitarias (acciones, IPC, bucle, CLI, memoria, web, seguridad y logica auditadas)
 dextera hands-test               # 6 pruebas reales seguras sobre tu escritorio
+python tests/integration_grid.py # cuadricula 2x2 de ventanas exacta al pixel
 ```
+
+Auditorias adversariales multi-agente aplicadas: ver `docs/auditoria/`.
 
 ## Licencia
 
