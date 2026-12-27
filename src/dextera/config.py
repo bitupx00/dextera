@@ -38,8 +38,7 @@ class ProviderConfig:
 class Config:
     provider: ProviderConfig = field(default_factory=ProviderConfig)
     max_turns: int = 12
-    screenshot_dir: str = "/tmp/dextera"
-    guide_display: str = ""          # monitor donde abrir la guia anotada (vacio = DP derecho)
+    guide_display: str = ""          # monitor donde abrir la guia anotada (vacio = principal)
     dry_run: bool = False            # solo planifica, no ejecuta Deft
     confirm_destructive: bool = True  # pedir confirmacion para acciones destructivas
 
@@ -60,7 +59,6 @@ class Config:
             timeout_s=float(prov.get("timeout_s", 120.0)),
         )
         cfg.max_turns = int(raw.get("general", {}).get("max_turns", cfg.max_turns))
-        cfg.screenshot_dir = raw.get("general", {}).get("screenshot_dir", cfg.screenshot_dir)
         cfg.guide_display = raw.get("general", {}).get("guide_display", "")
         cfg.dry_run = bool(raw.get("general", {}).get("dry_run", False))
         cfg.confirm_destructive = bool(raw.get("general", {}).get("confirm_destructive", True))
@@ -69,6 +67,9 @@ class Config:
     def api_key(self) -> str:
         """Resuelve la clave de API por la variable configurada y aliases comunes."""
         candidates = [self.provider.api_key_env]
+        kind = self.provider.kind.lower()
+        if kind in ("zai", "glm", "openai", "openrouter", "vllm", "lm-studio"):
+            kind = "openai-compatible"  # mismos aliases que make_provider (LOG-05)
         aliases = {
             "openai-compatible": ["MANOS_API_KEY", "OPENAI_API_KEY", "Z_AI_API_KEY", "OPENROUTER_API_KEY"],
             "anthropic": ["ANTHROPIC_API_KEY", "MANOS_API_KEY"],
@@ -76,7 +77,7 @@ class Config:
             "ollama": [],
             "agent_cli": [],
         }
-        candidates += [e for e in aliases.get(self.provider.kind, []) if e not in candidates]
+        candidates += [e for e in aliases.get(kind, []) if e not in candidates]
         for env in candidates:
             val = os.environ.get(env, "").strip()
             if val:

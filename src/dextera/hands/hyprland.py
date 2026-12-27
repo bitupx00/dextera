@@ -138,6 +138,8 @@ class Hyprland:
 
     def find_client(self, title: str | None = None, klass: str | None = None,
                     pid: int | None = None, address: str | None = None) -> Client | None:
+        if title is None and klass is None and pid is None and address is None:
+            return None  # sin selector no se toca ninguna ventana (LOG-03)
         for c in self.clients():
             if title is not None and title.lower() not in c.title.lower():
                 continue

@@ -46,8 +46,8 @@ class AgentCliProvider(Provider):
         try:
             prompt = self._build_prompt(task, history, windows, shot_path)
             cmd = self.command.replace(
-                "{prompt}", shlex.quote(prompt)
-            ).replace("{screenshot}", shlex.quote(shot_path))
+                "{screenshot}", shlex.quote(shot_path)
+            ).replace("{prompt}", shlex.quote(prompt))  # LOG-07: screenshot primero
             r = subprocess.run(cmd, shell=True, capture_output=True, text=True,
                                timeout=self.timeout_s)
             if r.returncode != 0 and not r.stdout.strip():

@@ -128,9 +128,15 @@ class VirtualPointer:
 
     # ------------------------------------------------------------- acciones
     def move(self, x: int, y: int) -> None:
+        """Mueve el puntero a coordenadas GLOBALES del layout.
+
+        motion_absolute mapea [0,extent) sobre el bbox completo del layout
+        (que empieza en su min_x/min_y), asi que NO se resta el origen: con
+        monitores en coordenadas negativas, restarlo desviaba los clics.
+        """
         self._ensure()
         ox, oy, w, h = self._extents()
-        self._p().motion_absolute(self._now(), x - ox, y - oy, w, h)
+        self._p().motion_absolute(self._now(), x, y, w, h)
         self._frame()
 
     def press(self, button: str = "left") -> None:

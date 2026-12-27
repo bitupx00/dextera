@@ -8,6 +8,15 @@ from typing import Any
 
 DESTRUCTIVE = {"window_close", "open"}
 
+BOOL_KEYS = ("force", "on", "relative", "follow")
+
+
+def to_bool(v) -> bool:
+    """Coercion bool consciente de strings: 'false'/'0'/'' -> False."""
+    if isinstance(v, str):
+        return v.strip().lower() in ("true", "1", "yes", "si", "on")
+    return bool(v)
+
 
 @dataclass
 class Action:
@@ -84,11 +93,15 @@ def parse_action(raw: str | dict) -> Action | None:
                 if ftype is int:
                     args[fname] = int(round(float(args[fname])))
                 elif ftype is bool:
-                    args[fname] = bool(args[fname])
+                    args[fname] = to_bool(args[fname])
                 else:
                     args[fname] = ftype(args[fname])
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):  # LOG-09
                 return None
+    # bools opcionales (force, on...) tambien normalizados
+    for k in BOOL_KEYS:
+        if k in args and not isinstance(args[k], bool):
+            args[k] = to_bool(args[k])
     for fname, _ftype in VALID[kind]:
         if fname not in args:
             return None  # faltan args obligatorios
@@ -104,14 +117,27 @@ def extract_json(text: str) -> Any:
             return json.loads(m.group(1))
         except json.JSONDecodeError:
             pass
-    # primer { ... } balanceado
+    # primer { ... } balanceado, ignorando llaves DENTRO de strings JSON
     start = text.find("{")
     while start != -1:
         depth = 0
+        in_str = False
+        escaped = False
         for i in range(start, len(text)):
-            if text[i] == "{":
+            c = text[i]
+            if in_str:
+                if escaped:
+                    escaped = False
+                elif c == "\\":
+                    escaped = True
+                elif c == '"':
+                    in_str = False
+                continue
+            if c == '"':
+                in_str = True
+            elif c == "{":
                 depth += 1
-            elif text[i] == "}":
+            elif c == "}":
                 depth -= 1
                 if depth == 0:
                     try:

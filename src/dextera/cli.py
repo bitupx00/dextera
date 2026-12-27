@@ -210,9 +210,10 @@ model = "glm-4.6v"
 base_url = "https://api.z.ai/api/paas/v4"
 api_key_env = "Z_AI_API_KEY"        # la clave se lee del entorno, nunca del archivo
 
-[provider]
-kind = "agent_cli"
-command = "hermes -p {prompt}"      # cualquier agente CLI como cerebro
+# alternativa: cualquier agente CLI como cerebro
+# [provider]
+# kind = "agent_cli"
+# command = "hermes -p {prompt}"
 
 [general]
 max_turns = 12

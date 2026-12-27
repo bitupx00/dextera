@@ -148,6 +148,8 @@ class HandsAPI:
 
     # ------------------------------------------------------------- ventanas
     def window_focus(self, title: str | None = None, klass: str | None = None) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_focus", "falta selector: title o class")
         d = self._dry("window_focus", "ventana")
         if d:
             return d
@@ -159,6 +161,8 @@ class HandsAPI:
 
     def window_close(self, title: str | None = None, klass: str | None = None,
                      force: bool = False) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_close", "falta selector: title o class")
         d = self._dry("window_close", "ventana")
         if d:
             return d
@@ -175,6 +179,8 @@ class HandsAPI:
 
     def window_move(self, x: int, y: int, title: str | None = None,
                     klass: str | None = None) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_move", "falta selector: title o class")
         d = self._dry("window_move", "ventana")
         if d:
             return d
@@ -186,6 +192,8 @@ class HandsAPI:
 
     def window_resize(self, w: int, h: int, title: str | None = None,
                       klass: str | None = None) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_resize", "falta selector: title o class")
         d = self._dry("window_resize", "ventana")
         if d:
             return d
@@ -197,6 +205,8 @@ class HandsAPI:
 
     def window_float(self, on: bool, title: str | None = None,
                      klass: str | None = None) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_float", "falta selector: title o class")
         d = self._dry("window_float", "ventana")
         if d:
             return d
@@ -207,6 +217,8 @@ class HandsAPI:
         return ActionResult(True, "window_float", f"{win.title} float={on}")
 
     def window_center(self, title: str | None = None, klass: str | None = None) -> ActionResult:
+        if title is None and klass is None:
+            return ActionResult(False, "window_center", "falta selector: title o class")
         d = self._dry("window_center", "ventana")
         if d:
             return d
