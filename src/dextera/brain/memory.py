@@ -37,6 +37,22 @@ class SessionMemory:
             except Exception:
                 pass
 
+    def reload(self) -> None:
+        """Relee el archivo de lecciones (para que un supervisor externo
+        pueda inyectar correcciones mientras la sesion corre)."""
+        if self.lessons_path is None or not self.lessons_path.exists():
+            return
+        try:
+            data = json.loads(self.lessons_path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                nuevos = [str(x) for x in data][-self.max_lessons:]
+                for n in nuevos:
+                    if n not in self.lessons:
+                        self.lessons.append(n)
+                self.lessons = self.lessons[-self.max_lessons:]
+        except Exception:
+            pass
+
     def add_lesson(self, text: str) -> None:
         text = text.strip()
         if text and text not in self.lessons:

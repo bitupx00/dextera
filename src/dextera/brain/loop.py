@@ -66,6 +66,8 @@ class DriveLoop:
             with open(shot_path, "wb") as f:
                 f.write(png)
 
+            if self.memory is not None:
+                self.memory.reload()
             windows = self.hands.list_windows()
             observation_extra = ""
             if repeats >= 2:

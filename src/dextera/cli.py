@@ -31,6 +31,12 @@ def main(argv: list[str] | None = None) -> int:
     p_guide = sub.add_parser("guide", help="responder con captura anotada flotante")
     p_guide.add_argument("question")
 
+    p_watch = sub.add_parser("watch", help="supervisor en vivo: audita el progreso e inyecta correcciones")
+    p_watch.add_argument("task", help="objetivo del agente")
+    p_watch.add_argument("--region", default="0,0,1920,1080")
+    p_watch.add_argument("--interval", type=float, default=45.0)
+    p_watch.add_argument("--max-checks", type=int, default=None)
+
     sub.add_parser("doctor", help="diagnosticar el entorno")
     sub.add_parser("hands-test", help="prueba integral segura de las manos")
     sub.add_parser("windows", help="listar ventanas abiertas")
@@ -44,6 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "hands-test":
         from dextera.hands.selftest import hands_test
         return hands_test()
+
+    if args.cmd == "watch":
+        from dextera.supervisor import main as watch_main
+        return watch_main([args.task, "--region", args.region,
+                           "--interval", str(args.interval)])
 
     if args.cmd == "windows":
         from dextera.hands.hyprland import Hyprland

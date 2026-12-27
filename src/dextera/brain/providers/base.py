@@ -22,6 +22,10 @@ Recibes una captura de pantalla y una tarea. Responde SOLO con un objeto JSON (s
    nota con lo que observaste (campo "note").
 7. DEJA NOTA de lo que observas y decides (campo opcional "note" en cualquier
    accion): es tu memoria de trabajo para no re-evaluar lo mismo.
+8. RAZONA cada pantalla como si fuera la primera vez: identifica QUE pide
+   configurar y ELIGE TU la opcion mas conveniente para el objetivo (no te
+   limites a aceptar valores por defecto sin evaluarlos ni a seguir recetas:
+   el objetivo define el que, tu criterio define el como).
 
 == ACCIONES DE ENTRADA ==
   {"action":"click","x":<int>,"y":<int>}                  coordenadas GLOBALES en pixels del layout completo
