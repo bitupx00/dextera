@@ -34,10 +34,12 @@ class DriveLoop:
     """Bucle principal del modo run (actuar en el escritorio)."""
 
     def __init__(self, hands: HandsAPI, provider: Provider, max_turns: int = 12,
-                 log: Callable[[str], None] | None = None) -> None:
+                 log: Callable[[str], None] | None = None,
+                 region: tuple[int, int, int, int] | None = None) -> None:
         self.hands = hands
         self.provider = provider
         self.max_turns = max_turns
+        self.region = region  # (x, y, w, h) del area de juego en coords globales
         self._log = log or (lambda m: print(m, flush=True))
 
     # ancho maximo enviado al modelo; evita el error clasico de coordenadas
@@ -53,9 +55,10 @@ class DriveLoop:
         last_sig = None
 
         for turn in range(1, self.max_turns + 1):
-            png, coord_scale = self._prepare_shot(self.hands.screenshot())
+            shot = self.hands.screenshot(region=self.region)
+            png, coord_scale, img_size = self._prepare_shot(shot)
             if hasattr(self.provider, "image_size"):
-                self.provider.image_size = getattr(self, "_last_image_size", None)
+                self.provider.image_size = img_size
             shot_path = os.path.join(shot_dir, f"turn-{turn:02d}.png")
             with open(shot_path, "wb") as f:
                 f.write(png)
@@ -109,7 +112,12 @@ class DriveLoop:
         return RunResult(False, f"se agotaron los {self.max_turns} turnos", turns)
 
     @classmethod
-    def _prepare_shot(cls, png: bytes) -> tuple[bytes, float]:
+    def _prepare_shot(cls, png: bytes) -> tuple[bytes, float, tuple[int, int] | None]:
+        """Downscale (opcional) del screenshot ya recortado a la region."""
+        return cls._scale_png(png)
+
+    @classmethod
+    def _scale_png(cls, png: bytes) -> tuple[bytes, float, tuple[int, int] | None]:
         """Downscale del screenshot y factor para convertir coordenadas de vuelta.
 
         Devuelve (png_escalado, escala_modelo->real). Si no hay Pillow o no
@@ -118,29 +126,30 @@ class DriveLoop:
         try:
             from PIL import Image
         except ImportError:
-            return png, 1.0
+            return png, 1.0, None
         try:
             img = Image.open(io.BytesIO(png))
             w, h = img.size
         except Exception:
-            return png, 1.0
+            return png, 1.0, None
         if w <= cls.MAX_SHOT_W:
-            return png, 1.0
+            return png, 1.0, (w, h)
         scale = cls.MAX_SHOT_W / w
         img2 = img.resize((cls.MAX_SHOT_W, int(h * scale)))
         buf = io.BytesIO()
         img2.save(buf, "PNG")
-        self._last_image_size = (cls.MAX_SHOT_W, int(h * scale))
-        return buf.getvalue(), 1.0 / scale
+        size = (cls.MAX_SHOT_W, int(h * scale))
+        return buf.getvalue(), 1.0 / scale, size
 
-    @staticmethod
-    def _rescale(action, factor: float):
+    def _rescale(self, action, factor: float):
         """Convierte coordenadas del espacio de la imagen al layout real."""
         coord_keys = {"x", "y", "x0", "y0", "x1", "y1"}
         args = dict(action.args)
+        ox = self.region[0] if self.region else 0
+        oy = self.region[1] if self.region else 1
         for k in coord_keys & args.keys():
             try:
-                args[k] = int(round(float(args[k]) * factor))
+                args[k] = int(round(float(args[k]) * factor)) + (ox if k in ("x", "x0", "x1") else oy)
             except (TypeError, ValueError):
                 pass
         return Action(action.kind, args)

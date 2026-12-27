@@ -45,11 +45,30 @@ VALID = {
 }
 
 
+def repair_json(text: str) -> str:
+    """Repara descuidos tipicos de los modelos al escribir JSON de accion.
+
+    Ej: {"action":"click","x":394,415}  ->  {"action":"click","x":394,"y":415}
+    """
+    # "x":N,M sin clave y -> insertar "y":M
+    text = re.sub(r'"(x)":\s*(\d+)\s*,\s*(\d+)', r'"\1":\2,"y":\3', text)
+    # "y":N,M -> segunda coordenada suelta convertida en nada util; se ignora
+    # comillas simples -> dobles (solo si el objeto entero usa simples)
+    if "{" in text and '"' not in text.split("{", 1)[1][:200]:
+        pass  # no forzar: extract_json tolera texto alrededor
+    return text
+
+
 def parse_action(raw: str | dict) -> Action | None:
     """Convierte la salida del modelo en una Action valida (o None)."""
     data = raw
     if isinstance(data, str):
         data = extract_json(data)
+        if data is None:
+            try:
+                data = json.loads(repair_json(raw.strip()))
+            except (json.JSONDecodeError, TypeError):
+                return None
     if not isinstance(data, dict):
         return None
     kind = str(data.get("action", "")).strip().lower()

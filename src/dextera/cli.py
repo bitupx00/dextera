@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--max-turns", type=int, default=None)
     p_run.add_argument("--yes", "-y", action="store_true",
                        help="no pedir confirmacion en acciones destructivas")
+    p_run.add_argument("--region", default=None,
+                       help="area de juego X,Y,W,H: recorta la captura y mejora la precision")
 
     p_ask = sub.add_parser("ask", help="preguntar que hay en la pantalla (solo mirar)")
     p_ask.add_argument("question")
@@ -89,7 +91,15 @@ def main(argv: list[str] | None = None) -> int:
 
     # run
     from dextera.brain.loop import DriveLoop
-    loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns)
+    region = None
+    if getattr(args, "region", None):
+        try:
+            region = tuple(int(v) for v in args.region.split(","))
+            assert len(region) == 4
+        except Exception:
+            print("--region debe ser X,Y,W,H", file=sys.stderr)
+            return 2
+    loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns, region=region)
     result = loop.run(args.task)
     print("\n== resultado ==")
     print(("OK: " if result.success else "FALLO: ") + result.summary)
