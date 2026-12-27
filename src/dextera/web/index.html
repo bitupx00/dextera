@@ -158,6 +158,10 @@ function renderStatus(st){
 
 function renderEvents(rows){
   const feed=$('feed');
+  if(!rows || !rows.length){
+    feed.innerHTML = '<div class="empty">Sin actividad todavía — inicia un agente con <code>dextera autonomous "objetivo"</code></div>';
+    return;
+  }
   feed.innerHTML = rows.slice(-9).reverse().map(e=>{
     const d=new Date(e.ts*1000); const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     return `<div class="row ${e.ok?'':'bad'}"><span class="t">${hh}</span><span class="k">${esc(e.kind)}</span><span class="o" title="${esc(e.note||'')}">${esc(e.observation||e.args_json||'')}</span></div>`;
