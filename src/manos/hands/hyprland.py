@@ -268,7 +268,18 @@ class Hyprland:
         self.dispatch("window.move", {"window": f"address:{client.address}", "x": x, "y": y})
 
     def resize_window_to(self, client: Client, w: int, h: int) -> None:
+        """Redimensiona a w x h MANTENIENDO la esquina superior izquierda.
+
+        El dispatcher window.resize de Hyprland ancla por el CENTRO de la
+        ventana: si no se compensa, la esquina se mueve al cambiar el tamano.
+        Estrategia: resize + volver a fijar la esquina original.
+        """
+        # leer la esquina ACTUAL (el snapshot del cliente puede estar viejo)
+        pre = self.find_client(address=client.address)
         self.dispatch("window.resize", {"window": f"address:{client.address}", "x": w, "y": h})
+        post = self.find_client(address=client.address)
+        if pre is not None and post is not None:
+            self.move_window_to(post, pre.at[0], pre.at[1])
 
     def float_window(self, client: Client, on: bool) -> None:
         self.dispatch("window.float", {"window": f"address:{client.address}",

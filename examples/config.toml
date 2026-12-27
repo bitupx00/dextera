@@ -1,0 +1,45 @@
+# Ejemplos de cerebros para manos
+# Copia la seccion que quieras a ~/.config/manos/config.toml
+
+# 1) z.ai GLM-4.6V (lo probado en este proyecto)
+[provider]
+kind = "openai-compatible"
+model = "glm-4.6v"
+base_url = "https://api.z.ai/api/paas/v4"
+api_key_env = "Z_AI_API_KEY"
+
+# 2) OpenRouter (cualquier modelo con vision)
+# [provider]
+# kind = "openai-compatible"
+# model = "anthropic/claude-sonnet-4.5"
+# base_url = "https://openrouter.ai/api/v1"
+# api_key_env = "OPENROUTER_API_KEY"
+
+# 3) Claude directo
+# [provider]
+# kind = "anthropic"
+# model = "claude-sonnet-4-5"
+# api_key_env = "ANTHROPIC_API_KEY"
+
+# 4) Gemini
+# [provider]
+# kind = "gemini"
+# model = "gemini-2.5-flash"
+# api_key_env = "GEMINI_API_KEY"
+
+# 5) Ollama local (privado total, sin nube)
+# [provider]
+# kind = "ollama"
+# model = "qwen2.5vl:7b"
+
+# 6) Tu agente CLI como cerebro (Hermes, OpenClaw, Claude Code, Codex...)
+#    {prompt} = tarea+contexto; {screenshot} = ruta del PNG actual
+# [provider]
+# kind = "agent_cli"
+# command = "hermes -p {prompt}"
+# timeout_s = 180
+
+[general]
+max_turns = 12
+confirm_destructive = true
+# dry_run = false
