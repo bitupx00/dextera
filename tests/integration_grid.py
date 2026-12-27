@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import time
 
-from manos.hands.hyprland import Hyprland
+from deft.hands.hyprland import Hyprland
 
-TITLE = "manos-grid-{i}"
+TITLE = "deft-grid-{i}"
 
 
 def main() -> int:
@@ -29,11 +29,11 @@ def main() -> int:
     try:
         # abrir 4 ventanas de prueba
         for i in range(4):
-            h.exec_cmd(f"alacritty --title manos-grid-{i} -e bash")
+            h.exec_cmd(f"alacritty --title deft-grid-{i} -e bash")
         deadline = time.time() + 8
-        while time.time() < deadline and len([w for w in h.clients() if "manos-grid-" in w.title]) < 4:
+        while time.time() < deadline and len([w for w in h.clients() if "deft-grid-" in w.title]) < 4:
             time.sleep(0.3)
-        wins = [w for w in h.clients() if "manos-grid-" in w.title]
+        wins = [w for w in h.clients() if "deft-grid-" in w.title]
         print(f"ventanas creadas: {len(wins)}")
         if len(wins) != 4:
             print("FAIL: no se crearon las 4 ventanas")
@@ -53,7 +53,7 @@ def main() -> int:
         # verificar posiciones reales
         ok = True
         for i in range(4):
-            w = h.find_client(title=f"manos-grid-{i}")
+            w = h.find_client(title=f"deft-grid-{i}")
             col, row = i % cols, i // cols
             x = ox + col * cw + 6
             y = top + row * ch + 6

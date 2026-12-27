@@ -1,6 +1,6 @@
-"""Cargador de configuración TOML de manos.
+"""Cargador de configuración TOML de Deft.
 
-Config por defecto en ~/.config/manos/config.toml, sobreecribible con
+Config por defecto en ~/.config/deft/config.toml, sobreecribible con
 $MANOS_CONFIG. Las claves de API se leen del entorno para no escribirlas
 nunca en disco:
 
@@ -14,7 +14,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_CONFIG_PATH = Path(os.environ.get("MANOS_CONFIG", "~/.config/manos/config.toml")).expanduser()
+DEFAULT_CONFIG_PATH = Path(os.environ.get("MANOS_CONFIG", "~/.config/deft/config.toml")).expanduser()
 
 
 @dataclass
@@ -38,9 +38,9 @@ class ProviderConfig:
 class Config:
     provider: ProviderConfig = field(default_factory=ProviderConfig)
     max_turns: int = 12
-    screenshot_dir: str = "/tmp/manos"
+    screenshot_dir: str = "/tmp/deft"
     guide_display: str = ""          # monitor donde abrir la guia anotada (vacio = DP derecho)
-    dry_run: bool = False            # solo planifica, no ejecuta manos
+    dry_run: bool = False            # solo planifica, no ejecuta Deft
     confirm_destructive: bool = True  # pedir confirmacion para acciones destructivas
 
     @staticmethod

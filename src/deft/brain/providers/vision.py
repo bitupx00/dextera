@@ -5,9 +5,9 @@ import json
 import urllib.error
 import urllib.request
 
-from manos.brain.actions import extract_json
-from manos.brain.providers.base import SYSTEM_PROMPT_ES, Provider
-from manos.brain.providers.openai_compatible import OpenAICompatibleProvider
+from deft.brain.actions import extract_json
+from deft.brain.providers.base import SYSTEM_PROMPT_ES, Provider
+from deft.brain.providers.openai_compatible import OpenAICompatibleProvider
 
 
 class AnthropicProvider(Provider):

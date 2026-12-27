@@ -1,6 +1,6 @@
 import sys
 
-from manos.cli import main
+from deft.cli import main
 
 if __name__ == "__main__":
     sys.exit(main())

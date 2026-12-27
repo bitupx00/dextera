@@ -1,5 +1,5 @@
 """Pruebas del adaptador agent_cli con un agente falso."""
-from manos.brain.providers.agent_cli import AgentCliProvider
+from deft.brain.providers.agent_cli import AgentCliProvider
 
 
 def test_plantilla_sin_placeholders_rechaza():

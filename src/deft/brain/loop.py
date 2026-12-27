@@ -7,10 +7,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
-from manos.brain.actions import Action, parse_action
-from manos.brain.providers.base import Provider
-from manos.hands.api import HandsAPI
-from manos.hands.hyprland import Hyprland
+from deft.brain.actions import Action, parse_action
+from deft.brain.providers.base import Provider
+from deft.hands.api import HandsAPI
+from deft.hands.hyprland import Hyprland
 
 
 @dataclass
@@ -42,7 +42,7 @@ class DriveLoop:
     def run(self, task: str) -> RunResult:
         history: list[dict] = []
         turns: list[TurnLog] = []
-        shot_dir = "/tmp/manos"
+        shot_dir = "/tmp/deft"
         os.makedirs(shot_dir, exist_ok=True)
 
         for turn in range(1, self.max_turns + 1):
@@ -52,11 +52,17 @@ class DriveLoop:
                 f.write(png)
 
             windows = self.hands.list_windows()
-            try:
-                raw = self.provider.decide(png, task, history, windows)
-            except Exception as e:
-                self._log(f"[turno {turn}] error del cerebro: {e}")
-                return RunResult(False, f"error del cerebro en turno {turn}: {e}", turns)
+            raw = None
+            for intento, espera in enumerate((5, 15, 30), 1):
+                try:
+                    raw = self.provider.decide(png, task, history, windows)
+                    break
+                except Exception as e:
+                    self._log(f"[turno {turn}] error del cerebro (intento {intento}/3): {e}")
+                    if intento == 3:
+                        return RunResult(False, f"error del cerebro en turno {turn}: {e}", turns)
+                    time.sleep(espera)
+            assert raw is not None
 
             action = parse_action(raw)
             if action is None:

@@ -1,6 +1,6 @@
-# manos
+# Deft
 
-**Manos y ojos para tu escritorio Hyprland/Wayland.**
+**Beautiful hands for your desktop.**
 Un agente que *ve* tu pantalla, *piensa* con el modelo de IA que tú quieras y *toca* el escritorio: clic, teclado, ventanas, workspaces. Sin root, 100% Wayland.
 
 ```
@@ -23,17 +23,17 @@ Un agente que *ve* tu pantalla, *piensa* con el modelo de IA que tú quieras y *
 
 ```bash
 sudo pacman -S --needed grim wtype          # ojos y teclado
-git clone https://github.com/bitupx00/manos && cd manos
+git clone https://github.com/bitupx00/deft && cd deft
 pip install -e '.[guide]'                   # guide necesita Pillow
-manos doctor                                # diagnostico del entorno
-manos hands-test                            # prueba integral segura (6 pruebas reales)
+deft doctor                                # diagnostico del entorno
+deft hands-test                            # prueba integral segura (6 pruebas reales)
 ```
 
 En otras distros: instala `grim`, `wtype`, `hyprland` y un compositor wlroots; `pip install pywayland`.
 
 ## Configura tu cerebro
 
-`~/.config/manos/config.toml` — la clave SIEMPRE por entorno, nunca en el archivo:
+`~/.config/deft/config.toml` — la clave SIEMPRE por entorno, nunca en el archivo:
 
 ```toml
 [provider]
@@ -57,23 +57,23 @@ confirm_destructive = true
 ## Uso
 
 ```bash
-manos run "Abre kate y escribe hola mundo"      # actua en el escritorio (con verificacion)
-manos run --dry-run "..."                       # solo muestra el plan de acciones
-manos ask "cuantas ventanas tengo abiertas?"    # solo mira y responde
-manos guide "encierra en un circulo el boton X" # captura anotada flotante (mpv)
-manos windows                                   # lista ventanas como las ve manos
-manos doctor                                    # diagnostico
-manos hands-test                                # 6 pruebas reales seguras
+deft run "Abre kate y escribe hola mundo"      # actua en el escritorio (con verificacion)
+deft run --dry-run "..."                       # solo muestra el plan de acciones
+deft ask "cuantas ventanas tengo abiertas?"    # solo mira y responde
+deft guide "encierra en un circulo el boton X" # captura anotada flotante (mpv)
+deft windows                                   # lista ventanas como las ve manos
+deft doctor                                    # diagnostico
+deft hands-test                                # 6 pruebas reales seguras
 ```
 
 ## Como funciona (bucle percibir → decidir → actuar → verificar)
 
 1. **Ver**: `grim` captura el layout completo (coords globales).
 2. **Decidir**: el cerebro recibe la captura + ventanas abiertas + historial y devuelve UNA acción JSON (`click`, `type`, `key`, `window_move`, `done`…).
-3. **Actuar**: `manos.hands` ejecuta con el puntero virtual / wtype / IPC de Hyprland.
+3. **Actuar**: `deft.hands` ejecuta con el puntero virtual / wtype / IPC de Hyprland.
 4. **Verificar**: nueva captura; el cerebro decide si logró el efecto o corrige.
 
-Esquema completo de acciones: `src/manos/brain/actions.py` — el sistema pide al modelo **solo JSON**, tolera fences markdown y texto alrededor.
+Esquema completo de acciones: `src/deft/brain/actions.py` — el sistema pide al modelo **solo JSON**, tolera fences markdown y texto alrededor.
 
 ## Cerebro = tu agente CLI (Hermes, OpenClaw, …)
 
@@ -88,7 +88,7 @@ command = "hermes -p {prompt}"           # o: openclaw agent --message {prompt}
 ## Arquitectura
 
 ```
-src/manos/
+src/deft/
 ├── hands/           # LAS MANOS (sin IA, 100% deterministas)
 │   ├── pointer.py   #   zwlr_virtual_pointer_v1 con pywayland (move/click/scroll/drag)
 │   ├── keyboard.py  #   wtype: texto y combos (ctrl+s, super+Return…)
@@ -101,7 +101,7 @@ src/manos/
 │   └── loop.py      #   bucle con verificacion y log por turno
 ├── guide.py         # modo guia: captura anotada (circulos/flechas/etiquetas) flotante
 ├── doctor.py        # diagnostico del entorno
-└── cli.py           # manos run|ask|guide|doctor|hands-test|windows
+└── cli.py           # deft run|ask|guide|doctor|hands-test|windows
 ```
 
 ## Seguridad (modelo de amenazas honesto)
@@ -122,7 +122,7 @@ src/manos/
 
 ```bash
 python -m pytest tests/        # 35+ unitarias (parser acciones, IPC, bucle, adaptador CLI)
-manos hands-test               # 6 pruebas reales seguras sobre tu escritorio
+deft hands-test               # 6 pruebas reales seguras sobre tu escritorio
 ```
 
 ## Licencia

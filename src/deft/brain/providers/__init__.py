@@ -1,11 +1,11 @@
 """Fabrica de proveedores a partir de la configuracion."""
 from __future__ import annotations
 
-from manos.brain.providers.agent_cli import AgentCliProvider
-from manos.brain.providers.base import Provider
-from manos.brain.providers.vision import AnthropicProvider, GeminiProvider, OllamaProvider
-from manos.brain.providers.openai_compatible import OpenAICompatibleProvider
-from manos.config import Config, ProviderConfig
+from deft.brain.providers.agent_cli import AgentCliProvider
+from deft.brain.providers.base import Provider
+from deft.brain.providers.vision import AnthropicProvider, GeminiProvider, OllamaProvider
+from deft.brain.providers.openai_compatible import OpenAICompatibleProvider
+from deft.config import Config, ProviderConfig
 
 
 def make_provider(cfg: Config) -> Provider:

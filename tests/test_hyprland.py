@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from manos.hands.hyprland import Client, Hyprland, HyprlandError
+from deft.hands.hyprland import Client, Hyprland, HyprlandError
 
 CLIENTS = [
     {

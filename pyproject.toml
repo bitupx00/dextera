@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "manos"
+name = "deft"
 version = "0.1.0"
-description = "Manos y ojos para tu escritorio Hyprland/Wayland: un agente que ve la pantalla y la manipula (clic, teclado, ventanas) con cualquier modelo o agente de IA."
+description = "Beautiful hands for your desktop: un agente que ve Hyprland/Wayland: un agente que ve la pantalla y la manipula (clic, teclado, ventanas) con cualquier modelo o agente de IA."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -27,10 +27,10 @@ guide = ["pillow>=10.0"]
 dev = ["pytest>=8.0", "pillow>=10.0"]
 
 [project.scripts]
-manos = "manos.cli:main"
+deft = "deft.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"manos.wayland_protocols" = ["**/*.py"]
+"deft.wayland_protocols" = ["**/*.py"]

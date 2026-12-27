@@ -1,9 +1,9 @@
-"""Diagnostico del entorno manos (doctor)."""
+"""Diagnostico del entorno deft (doctor)."""
 from __future__ import annotations
 
 import shutil
 
-from manos.hands.hyprland import Hyprland, HyprlandError
+from deft.hands.hyprland import Hyprland, HyprlandError
 
 
 def doctor() -> int:
@@ -41,7 +41,7 @@ def doctor() -> int:
         return True, "pywayland instalado"
 
     def c_protocols():
-        from manos.wayland_protocols.ffwl.wlr_virtual_pointer_unstable_v1 import (
+        from deft.wayland_protocols.ffwl.wlr_virtual_pointer_unstable_v1 import (
             ZwlrVirtualPointerManagerV1,
         )
         return True, "bindings zwlr_virtual_pointer listos"
@@ -49,7 +49,7 @@ def doctor() -> int:
     def c_pointer_globals():
         h = Hyprland()
         from pywayland.client import Display
-        from manos.wayland_protocols.ffwl.wayland import WlSeat
+        from deft.wayland_protocols.ffwl.wayland import WlSeat
         found = {}
 
         def on_global(registry, name, interface, version):
@@ -72,7 +72,7 @@ def doctor() -> int:
     check("bindings de protocolo", c_protocols)
     check("globals del compositor", c_pointer_globals)
 
-    print("manos doctor\n" + "=" * 50)
+    print("deft doctor\n" + "=" * 50)
     fails = 0
     for name, ok, detail in checks:
         mark = "OK  " if ok else "FAIL"
@@ -81,7 +81,7 @@ def doctor() -> int:
         print(f"[{mark}] {name}: {detail}")
     print("=" * 50)
     if fails == 0:
-        print("Todo listo: manos puede ver y tocar tu escritorio.")
+        print("Todo listo: deft puede ver y tocar tu escritorio.")
     else:
         print(f"{fails} problema(s). Revisa los detalles de arriba.")
     return 0 if fails == 0 else 1

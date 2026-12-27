@@ -13,9 +13,9 @@ import shutil
 import subprocess
 import tempfile
 
-from manos.brain.actions import validate_draw_spec
-from manos.brain.providers.base import SYSTEM_PROMPT_ES, Provider
-from manos.hands.api import HandsAPI
+from deft.brain.actions import validate_draw_spec
+from deft.brain.providers.base import SYSTEM_PROMPT_ES, Provider
+from deft.hands.api import HandsAPI
 
 GUIDE_PROMPT_EXTRA = """
 
@@ -32,7 +32,7 @@ def annotate(png: bytes, draws: list[dict], out_path: str) -> str:
     try:
         from PIL import Image, ImageDraw
     except ImportError as e:
-        raise RuntimeError("el modo guia necesita Pillow: pip install 'manos[guide]'") from e
+        raise RuntimeError("el modo guia necesita Pillow: pip install 'deft[guide]'") from e
     import io
     img = Image.open(io.BytesIO(png)).convert("RGB")
     draw = ImageDraw.Draw(img)
@@ -65,11 +65,11 @@ def show_floating(path: str, monitor: str = "") -> subprocess.Popen | None:
     if not shutil.which("mpv"):
         return None
     args = ["mpv", "--no-audio", "--image-display-duration=inf", "--ontop",
-            "--title=manos-guia", "--fullscreen=no",
+            "--title=deft-guia", "--fullscreen=no",
             "--geometry=45%x45%+40+40", path]
     if monitor:
         args = ["mpv", "--no-audio", "--image-display-duration=inf", "--ontop",
-                "--title=manos-guia", f"--screen={monitor}", "--autofit=45%", path]
+                "--title=deft-guia", f"--screen={monitor}", "--autofit=45%", path]
     return subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             start_new_session=True)
 
@@ -86,8 +86,8 @@ def guide_question(hands: HandsAPI, provider: Provider, question: str,
 
     result: dict = {"answer": answer, "annotations": draws, "path": ""}
     if draws and show:
-        os.makedirs("/tmp/manos", exist_ok=True)
-        out = "/tmp/manos/guia.png"
+        os.makedirs("/tmp/deft", exist_ok=True)
+        out = "/tmp/deft/guia.png"
         annotate(png, draws, out)
         result["path"] = out
         show_floating(out)

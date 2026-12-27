@@ -1,5 +1,5 @@
 # Ejemplos de cerebros para manos
-# Copia la seccion que quieras a ~/.config/manos/config.toml
+# Copia la seccion que quieras a ~/.config/deft/config.toml
 
 # 1) z.ai GLM-4.6V (lo probado en este proyecto)
 [provider]

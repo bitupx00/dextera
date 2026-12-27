@@ -2,9 +2,9 @@
 import json
 from unittest.mock import patch
 
-from manos.brain.loop import DriveLoop
-from manos.brain.providers.base import Provider
-from manos.hands.api import HandsAPI
+from deft.brain.loop import DriveLoop
+from deft.brain.providers.base import Provider
+from deft.hands.api import HandsAPI
 
 
 class FakeProvider(Provider):

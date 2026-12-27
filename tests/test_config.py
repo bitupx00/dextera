@@ -1,5 +1,5 @@
 """Pruebas del doctor y configuracion."""
-from manos.config import Config, ProviderConfig
+from deft.config import Config, ProviderConfig
 
 
 def test_config_por_defecto():
