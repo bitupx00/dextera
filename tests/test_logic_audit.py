@@ -85,6 +85,21 @@ def test_infinity_devuelve_none():
 
 
 # LOG-10: pointer.move no resta el origen del layout (mapeo absoluto del compositor)
+def test_prepare_shot_rejilla_sin_conversion():
+    from dextera.brain.loop import DriveLoop
+    from PIL import Image
+    import io
+    img = Image.new("RGB", (1920, 1080), (20, 20, 20))
+    buf = io.BytesIO(); img.save(buf, "PNG")
+    png, factor, size = DriveLoop._prepare_shot(buf.getvalue())
+    assert factor == 1.0 and size == (1920, 1080)
+    out = Image.open(io.BytesIO(png))
+    assert out.size == (1920, 1080) and out.format == "JPEG"
+    # la rejilla pinta una linea cian en x=120 (verde/azul muy por encima del rojo)
+    px = out.getpixel((120, 500))
+    assert px[1] > px[0] + 25 and px[2] > px[0] + 25, px
+
+
 def test_pointer_move_no_resta_origen():
     from dextera.hands.pointer import VirtualPointer
     vp = VirtualPointer.__new__(VirtualPointer)

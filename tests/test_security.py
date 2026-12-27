@@ -69,6 +69,7 @@ def test_capturas_en_dir_privado_y_limpieza():
 
         def __init__(self):
             self.dirs = []
+            self.paths = []
 
         def decide(self, png, task, history, windows=None):
             # el directorio de capturas es privado (0700) mientras corre
@@ -76,18 +77,18 @@ def test_capturas_en_dir_privado_y_limpieza():
             base = tempfile.gettempdir()
             for d in glob.glob(os.path.join(base, "dextera-shots-*")):
                 self.dirs.append(oct(stat.S_IMODE(os.stat(d).st_mode)))
+                self.paths.append(d)
             return {"action": "done", "summary": "ok"}
 
     prov = FakeProv()
     loop = DriveLoop(hands=make_hands(), provider=prov, max_turns=3)
-    import glob
-    base = tempfile.gettempdir()
     with patch.object(HandsAPI, "screenshot", return_value=b"png"), \
          patch.object(HandsAPI, "list_windows", return_value=[]):
         loop.run("t")
     assert prov.dirs and all(m == "0o700" for m in prov.dirs), prov.dirs
-    # limpieza: no quedan restos de esta sesion
-    assert glob.glob(os.path.join(base, "dextera-shots-*")) == []
+    # limpieza: el directorio de ESTA sesion ya no existe
+    import glob
+    assert prov.paths and not any(os.path.exists(p) for p in prov.paths), prov.paths
 
 
 # SEC-04: la key de Gemini va en header, no en la URL

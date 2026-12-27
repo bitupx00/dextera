@@ -26,8 +26,8 @@ class SessionMemory:
     notes: list[str] = field(default_factory=list)
     lessons_path: Path | None = DEFAULT_LESSONS
     new_lessons: list[str] = field(default_factory=list)
-    max_lessons: int = 30
-    max_notes: int = 20
+    max_lessons: int = 12
+    max_notes: int = 6
 
     def __post_init__(self) -> None:
         if self.lessons_path is not None and self.lessons_path.exists():
@@ -120,8 +120,8 @@ class SessionMemory:
                 parts.append(manual)
         if self.lessons:
             parts.append("LECCIONES APRENDIDAS (NO repitas estos errores):\n" +
-                         "\n".join(f"- {l}" for l in self.lessons[-12:]))
+                         "\n".join(f"- {l}" for l in self.lessons[-8:]))
         if self.notes:
             parts.append("NOTAS DE ESTA SESION (tu memoria de trabajo):\n" +
-                         "\n".join(f"- {n}" for n in self.notes[-10:]))
+                         "\n".join(f"- {n}" for n in self.notes[-6:]))
         return "\n\n".join(parts)

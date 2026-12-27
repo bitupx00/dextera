@@ -54,15 +54,19 @@ class OpenAICompatibleProvider(Provider):
 
     image_size: tuple[int, int] | None = None
 
+    @staticmethod
+    def mime(png: bytes) -> str:
+        return "image/jpeg" if png[:2] == b"\xff\xd8" else "image/png"
+
     def decide(self, screenshot_png: bytes, task: str, history: list[dict],
                windows: list[dict] | None = None) -> dict:
         user_content: list[dict] = [
-            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{self.b64(screenshot_png)}"}},
+            {"type": "image_url", "image_url": {"url": f"data:{self.mime(screenshot_png)};base64,{self.b64(screenshot_png)}"}},
             {"type": "text", "text": self._build_user_text(task, history, windows, self.image_size)},
         ]
         messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
         # historial breve de acciones previas para no repetir
-        for h in history[-6:]:
+        for h in history[-4:]:
             messages.append({"role": "assistant", "content": json.dumps(h["action"], ensure_ascii=False)})
             if h.get("observation"):
                 messages.append({"role": "user", "content": f"resultado: {h['observation']}"})
@@ -78,8 +82,9 @@ class OpenAICompatibleProvider(Provider):
                          image_size: tuple[int, int] | None = None) -> str:
         parts = [f"TAREA: {task}"]
         if image_size:
-            parts.append(f"La imagen esta escalada a {image_size[0]}x{image_size[1]} pixeles: "
-                         "entrega TODAS las coordenadas EN ESE MISMO espacio de imagen.")
+            parts.append(f"Imagen {image_size[0]}x{image_size[1]} con REJILLA de coordenadas: "
+                         "lee x,y de las etiquetas de la rejilla y entregalas TAL CUAL "
+                         "(son coordenadas reales de pantalla; nunca las transformes ni escales).")
         if history:
             last = history[-1]
             parts.append(f"ultima accion ejecutada: {json.dumps(last.get('action'), ensure_ascii=False)} -> {last.get('observation', '')}")

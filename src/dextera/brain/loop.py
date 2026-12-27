@@ -52,9 +52,10 @@ class DriveLoop:
         self.target_app = target_app  # clase de ventana que debe estar delante al actuar
         self._log = log or (lambda m: print(m, flush=True))
 
-    # ancho maximo enviado al modelo; evita el error clasico de coordenadas
-    # cuando el proveedor reescala imagenes muy anchas por dentro
-    MAX_SHOT_W = 1568
+    # con la REJILLA etiquetada el modelo lee coordenadas directas de la imagen:
+    # espacio de imagen == espacio de pantalla (region), sin conversion alguna
+    MAX_SHOT_W = 1920
+    GRID_STEP = 120
 
     def run(self, task: str) -> RunResult:
         history: list[dict] = []
@@ -175,33 +176,37 @@ class DriveLoop:
 
     @classmethod
     def _prepare_shot(cls, png: bytes) -> tuple[bytes, float, tuple[int, int] | None]:
-        """Downscale (opcional) del screenshot ya recortado a la region."""
-        return cls._scale_png(png)
-
-    @classmethod
-    def _scale_png(cls, png: bytes) -> tuple[bytes, float, tuple[int, int] | None]:
-        """Downscale del screenshot y factor para convertir coordenadas de vuelta.
-
-        Devuelve (png_escalado, escala_modelo->real). Si no hay Pillow o no
-        hace falta, (png_original, 1.0).
-        """
+        """Rejilla con coordenadas + JPEG ligero. Devuelve (imagen, 1.0, (w, h))."""
         try:
-            from PIL import Image
-        except ImportError:
-            return png, 1.0, None
-        try:
-            img = Image.open(io.BytesIO(png))
-            w, h = img.size
+            from PIL import Image, ImageDraw, ImageFont
+            img = Image.open(io.BytesIO(png)).convert("RGB")
         except Exception:
             return png, 1.0, None
-        if w <= cls.MAX_SHOT_W:
-            return png, 1.0, (w, h)
-        scale = cls.MAX_SHOT_W / w
-        img2 = img.resize((cls.MAX_SHOT_W, int(h * scale)))
+        w, h = img.size
+        if w > cls.MAX_SHOT_W:
+            k = cls.MAX_SHOT_W / w
+            img = img.resize((cls.MAX_SHOT_W, int(h * k)))
+            w, h = img.size
+        try:
+            draw = ImageDraw.Draw(img, "RGBA")
+            try:
+                font = ImageFont.load_default(size=14)
+            except Exception:
+                font = None
+            step = cls.GRID_STEP
+            for x in range(step, w, step):
+                draw.line([(x, 0), (x, h)], fill=(0, 229, 255, 110), width=1)
+                draw.text((x + 3, 3), str(x), fill=(0, 229, 255, 255), font=font)
+                draw.text((x + 3, h - 18), str(x), fill=(0, 229, 255, 255), font=font)
+            for y in range(step, h, step):
+                draw.line([(0, y), (w, y)], fill=(0, 229, 255, 110), width=1)
+                draw.text((3, y + 3), str(y), fill=(0, 229, 255, 255), font=font)
+                draw.text((w - 40, y + 3), str(y), fill=(0, 229, 255, 255), font=font)
+        except Exception:
+            pass
         buf = io.BytesIO()
-        img2.save(buf, "PNG")
-        size = (cls.MAX_SHOT_W, int(h * scale))
-        return buf.getvalue(), 1.0 / scale, size
+        img.save(buf, "JPEG", quality=85)
+        return buf.getvalue(), 1.0, (w, h)
 
     def _rescale(self, action, factor: float):
         """Convierte coordenadas del espacio de la imagen al layout real."""
