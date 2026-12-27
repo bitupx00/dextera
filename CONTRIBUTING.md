@@ -32,7 +32,7 @@ want Windows/macOS maintainers.
 If Dextera is useful to you or you believe in the vision, support via
 GitHub Sponsors (**github.com/sponsors/bitupx00**) or PayPal:
 
-[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](https://paypal.me/MBitupx)
+[![PayPal](docs/assets/paypal-donate.gif)](https://paypal.me/MBitupx)
 
 Funds go to: Windows/macOS adapters, CI with a real desktop, and maintainer time.
 All code stays MIT.
@@ -66,7 +66,7 @@ maintainers para Windows/macOS.
 Si Dextera te sirve o crees en la visión, apoya en GitHub Sponsors
 (**github.com/sponsors/bitupx00**) o PayPal:
 
-[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](https://paypal.me/MBitupx)
+[![PayPal](docs/assets/paypal-donate.gif)](https://paypal.me/MBitupx)
 
 Los fondos van a: adaptadores Windows/macOS, CI con escritorio real y tiempo de
 maintainers. Todo el código sigue siendo MIT.

@@ -6,12 +6,12 @@
 <p align="center">An autonomous desktop agent that sees, reasons and acts — on Hyprland/Wayland, with any AI model or CLI agent.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-c9a961.svg"></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-69%20passing-5cbf7a.svg">
-  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg">
-  <img alt="Compositor" src="https://img.shields.io/badge/Hyprland-0.56%20%7C%200.57%2B-48b8c8.svg">
-  <img alt="Brains" src="https://img.shields.io/badge/brain-any%20OpenAI--compatible%20%7C%20Claude%20%7C%20Gemini%20%7C%20Ollama%20%7C%20CLI%20agent-8da2c0.svg">
-  <a href="README.es.md"><img alt="Español" src="https://img.shields.io/badge/LEEME-en%20espa%C3%B1ol-e0c17f.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="docs/assets/badges/license-mit.svg"></a>
+  <img alt="Tests" src="docs/assets/badges/tests-en.svg">
+  <img alt="Python" src="docs/assets/badges/python.svg">
+  <img alt="Compositor" src="docs/assets/badges/hyprland.svg">
+  <img alt="Brains" src="docs/assets/badges/brains-en.svg">
+  <a href="README.es.md"><img alt="Español" src="docs/assets/badges/readme-es.svg"></a>
 </p>
 
 <p align="center">
@@ -163,8 +163,8 @@ python tests/integration_grid.py   # pixel-exact 2×2 window grid
 - **Support** — GitHub Sponsors or PayPal. Funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
 
 <p align="center">
-  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=githubsponsors"></a>
-  <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"></a>
+  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="docs/assets/badges/sponsor.svg"></a>
+  <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="docs/assets/paypal-donate.gif"></a>
 </p>
 
 ## License

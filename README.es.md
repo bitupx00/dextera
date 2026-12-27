@@ -6,12 +6,12 @@
 <p align="center">Un agente de escritorio autónomo que ve, razona y actúa — en Hyprland/Wayland, con cualquier modelo de IA o agente CLI.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licencia: MIT" src="https://img.shields.io/badge/licencia-MIT-c9a961.svg"></a>
-  <img alt="Tests" src="https://img.shields.io/badge/tests-69%20verdes-5cbf7a.svg">
-  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg">
-  <img alt="Compositor" src="https://img.shields.io/badge/Hyprland-0.56%20%7C%200.57%2B-48b8c8.svg">
-  <img alt="Cerebros" src="https://img.shields.io/badge/cerebro-OpenAI--compatible%20%7C%20Claude%20%7C%20Gemini%20%7C%20Ollama%20%7C%20agente%20CLI-8da2c0.svg">
-  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/README-in%20English-e0c17f.svg"></a>
+  <a href="LICENSE"><img alt="Licencia: MIT" src="docs/assets/badges/licencia-mit.svg"></a>
+  <img alt="Tests" src="docs/assets/badges/tests-es.svg">
+  <img alt="Python" src="docs/assets/badges/python.svg">
+  <img alt="Compositor" src="docs/assets/badges/hyprland.svg">
+  <img alt="Cerebros" src="docs/assets/badges/brains-es.svg">
+  <a href="README.md"><img alt="English" src="docs/assets/badges/readme-en.svg"></a>
 </p>
 
 <p align="center">
@@ -163,8 +163,8 @@ python tests/integration_grid.py   # cuadrícula 2×2 de ventanas exacta al píx
 - **Apoyar** — GitHub Sponsors o PayPal. Los fondos van a los adaptadores multi-OS y CI con escritorio real. Todo sigue siendo MIT.
 
 <p align="center">
-  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=githubsponsors"></a>
-  <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"></a>
+  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="docs/assets/badges/sponsor.svg"></a>
+  <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="docs/assets/paypal-donate.gif"></a>
 </p>
 
 ## Licencia
