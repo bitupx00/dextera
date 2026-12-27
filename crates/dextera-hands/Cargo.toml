@@ -1,0 +1,22 @@
+[package]
+name = "dextera-hands"
+description = "Native Wayland hands for Dextera: virtual pointer, virtual keyboard, screencopy capture, Hyprland IPC"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wayland-client.workspace = true
+wayland-protocols-wlr.workspace = true
+wayland-protocols-misc.workspace = true
+xkbcommon.workspace = true
+image.workspace = true
+memmap2.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

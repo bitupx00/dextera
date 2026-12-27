@@ -11,3 +11,4 @@ venv/
 /tmp/
 !docs/assets/*.png
 !src/dextera/web/*.png
+/target
