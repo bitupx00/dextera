@@ -176,11 +176,19 @@ class DriveLoop:
         args = dict(action.args)
         ox = self.region[0] if self.region else 0
         oy = self.region[1] if self.region else 1
+        max_w = (self.region[2] if self.region else 0) or None
+        max_h = (self.region[3] if self.region else 0) or None
         for k in coord_keys & args.keys():
             try:
-                args[k] = int(round(float(args[k]) * factor)) + (ox if k in ("x", "x0", "x1") else oy)
+                v = int(round(float(args[k]) * factor)) + (ox if k in ("x", "x0", "x1") else oy)
             except (TypeError, ValueError):
-                pass
+                continue
+            # clamp: nunca clicar fuera del area de juego
+            if max_w and k in ("x", "x0", "x1"):
+                v = max(0, min(v, ox + max_w - 1))
+            if max_h and k in ("y", "y0", "y1"):
+                v = max(0, min(v, oy + max_h - 1))
+            args[k] = v
         return Action(action.kind, args)
 
     def _execute(self, action: Action) -> tuple[str, bool]:
