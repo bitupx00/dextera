@@ -82,6 +82,10 @@ class Hud:
                               width=52)
         self.entry.pack(side="left", fill="x", expand=True, ipady=5)
         self.entry.bind("<Return>", lambda e: self.send())
+        # atajos cuando el HUD tiene el foco
+        self.root.bind("<F1>", lambda e: self.show_lessons())
+        self.root.bind("<F2>", lambda e: self.toggle_pause())
+        self.root.bind("<F3>", lambda e: self.stop_agent())
         tk.Button(row, text="Instruir ▸", command=self.send,
                   bg=ACCENT, fg="#04121a", font=fb, relief="flat",
                   activebackground="#67e8f9", padx=12, cursor="hand2").pack(side="left", padx=(6, 0))

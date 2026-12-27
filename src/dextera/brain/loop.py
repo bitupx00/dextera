@@ -4,6 +4,8 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
+import tempfile
 import time
 
 HUD_DIR = "/tmp/dextera"
@@ -55,8 +57,17 @@ class DriveLoop:
     def run(self, task: str) -> RunResult:
         history: list[dict] = []
         turns: list[TurnLog] = []
-        shot_dir = "/tmp/dextera"
-        os.makedirs(shot_dir, exist_ok=True)
+        # SEC-03: directorio PRIVADO (0700) e impredecible por sesion
+        shot_dir = tempfile.mkdtemp(prefix="dextera-shots-")
+        repeats = 0
+        last_sig = None
+        try:
+            return self._run_task(task, history, turns, shot_dir)
+        finally:
+            shutil.rmtree(shot_dir, ignore_errors=True)
+
+    def _run_task(self, task: str, history: list[dict], turns: list[TurnLog],
+                  shot_dir: str) -> RunResult:
         repeats = 0
         last_sig = None
 

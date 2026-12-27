@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-DESTRUCTIVE = {"window_close"}
+DESTRUCTIVE = {"window_close", "open"}
 
 
 @dataclass

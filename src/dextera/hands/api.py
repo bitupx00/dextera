@@ -80,25 +80,46 @@ class HandsAPI:
             return True
         return bool(self._on_destructive(what))
 
+    def _dry(self, kind: str, detail: str) -> ActionResult | None:
+        """En dry-run devuelve un resultado simulado sin tocar el escritorio."""
+        if self.dry_run:
+            return ActionResult(True, kind, f"(dry-run) {detail}")
+        return None
+
     def click(self, x: int, y: int, button: str = "left") -> ActionResult:
+        d = self._dry("click", f"boton {button} en {x},{y}")
+        if d:
+            return d
         self.pointer.click(button, x, y)
         return ActionResult(True, "click", f"boton {button} en {x},{y}")
 
     def double_click(self, x: int, y: int, button: str = "left") -> ActionResult:
+        d = self._dry("double_click", f"en {x},{y}")
+        if d:
+            return d
         self.pointer.double_click(button, x, y)
         return ActionResult(True, "double_click", f"en {x},{y}")
 
     def move_cursor(self, x: int, y: int) -> ActionResult:
+        d = self._dry("move_cursor", f"a {x},{y}")
+        if d:
+            return d
         self.pointer.move(x, y)
         return ActionResult(True, "move_cursor", f"a {x},{y}")
 
     def scroll(self, dy: int = 0, dx: int = 0, x: int | None = None, y: int | None = None) -> ActionResult:
+        d = self._dry("scroll", f"dy={dy} dx={dx}")
+        if d:
+            return d
         if x is not None and y is not None:
             self.pointer.move(x, y)
         self.pointer.scroll(dy=dy, dx=dx)
         return ActionResult(True, "scroll", f"dy={dy} dx={dx}")
 
     def drag(self, x0: int, y0: int, x1: int, y1: int) -> ActionResult:
+        d = self._dry("drag", f"de {x0},{y0} a {x1},{y1}")
+        if d:
+            return d
         self.pointer.drag(x0, y0, x1, y1)
         return ActionResult(True, "drag", f"de {x0},{y0} a {x1},{y1}")
 
@@ -116,13 +137,20 @@ class HandsAPI:
         return ActionResult(True, "key", combo)
 
     def open_app(self, command: str) -> ActionResult:
-        if self.dry_run:
-            return ActionResult(True, "open", f"(dry-run) {command}")
+        d = self._dry("open", command)
+        if d:
+            return d
+        # SEC-01: ejecutar comandos es la accion mas peligrosa -> siempre gate
+        if not self._destructive_check(f"ejecutar comando: {command}"):
+            return ActionResult(False, "open", "cancelado por el usuario")
         self.hypr.exec_cmd(command)
         return ActionResult(True, "open", command)
 
     # ------------------------------------------------------------- ventanas
     def window_focus(self, title: str | None = None, klass: str | None = None) -> ActionResult:
+        d = self._dry("window_focus", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_focus", f"no encontre ventana {title or klass!r}")
@@ -131,6 +159,9 @@ class HandsAPI:
 
     def window_close(self, title: str | None = None, klass: str | None = None,
                      force: bool = False) -> ActionResult:
+        d = self._dry("window_close", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_close", "ventana no encontrada")
@@ -144,6 +175,9 @@ class HandsAPI:
 
     def window_move(self, x: int, y: int, title: str | None = None,
                     klass: str | None = None) -> ActionResult:
+        d = self._dry("window_move", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_move", "ventana no encontrada")
@@ -152,6 +186,9 @@ class HandsAPI:
 
     def window_resize(self, w: int, h: int, title: str | None = None,
                       klass: str | None = None) -> ActionResult:
+        d = self._dry("window_resize", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_resize", "ventana no encontrada")
@@ -160,6 +197,9 @@ class HandsAPI:
 
     def window_float(self, on: bool, title: str | None = None,
                      klass: str | None = None) -> ActionResult:
+        d = self._dry("window_float", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_float", "ventana no encontrada")
@@ -167,6 +207,9 @@ class HandsAPI:
         return ActionResult(True, "window_float", f"{win.title} float={on}")
 
     def window_center(self, title: str | None = None, klass: str | None = None) -> ActionResult:
+        d = self._dry("window_center", "ventana")
+        if d:
+            return d
         win = self.hypr.find_client(title=title, klass=klass)
         if win is None:
             return ActionResult(False, "window_center", "ventana no encontrada")
@@ -174,6 +217,9 @@ class HandsAPI:
         return ActionResult(True, "window_center", win.title)
 
     def workspace(self, name: str) -> ActionResult:
+        d = self._dry("workspace", name)
+        if d:
+            return d
         self.hypr.focus_workspace(name)
         return ActionResult(True, "workspace", name)
 

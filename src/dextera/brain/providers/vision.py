@@ -69,7 +69,7 @@ class GeminiProvider(Provider):
     def decide(self, screenshot_png: bytes, task: str, history: list[dict],
                windows: list[dict] | None = None) -> dict:
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-               f"{self.model}:generateContent?key={self.api_key}")
+               f"{self.model}:generateContent")
         body = json.dumps({
             "system_instruction": {"parts": [{"text": self.system_prompt}]},
             "contents": [{
@@ -81,8 +81,10 @@ class GeminiProvider(Provider):
             }],
             "generationConfig": {"temperature": 0.1},
         }).encode()
-        req = urllib.request.Request(url, data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            url, data=body, method="POST",
+            headers={"Content-Type": "application/json",
+                     "x-goog-api-key": self.api_key})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
                 data = json.loads(resp.read())

@@ -86,8 +86,7 @@ def guide_question(hands: HandsAPI, provider: Provider, question: str,
 
     result: dict = {"answer": answer, "annotations": draws, "path": ""}
     if draws and show:
-        os.makedirs("/tmp/dextera", exist_ok=True)
-        out = "/tmp/dextera/guia.png"
+        out = os.path.join(tempfile.mkdtemp(prefix="dextera-guia-"), "guia.png")
         annotate(png, draws, out)
         result["path"] = out
         show_floating(out)

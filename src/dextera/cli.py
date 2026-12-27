@@ -80,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         from dextera.brain.loop import DriveLoop
         from dextera.brain.memory import SessionMemory
 
+        cfg = Config.load()
         cfg_dry = cfg.dry_run or args.dry_run
         provider = make_provider(cfg)
         hands = HandsAPI(dry_run=cfg_dry, on_destructive=lambda w: True)

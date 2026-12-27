@@ -73,7 +73,8 @@ class OpenAICompatibleProvider(Provider):
             raise RuntimeError(f"el modelo no devolvio JSON de accion: {raw[:300]!r}")
         return parsed
 
-    def _build_user_text(self, task: str, history: list[dict], windows: list[dict] | None,
+    @staticmethod
+    def _build_user_text(task: str, history: list[dict], windows: list[dict] | None,
                          image_size: tuple[int, int] | None = None) -> str:
         parts = [f"TAREA: {task}"]
         if image_size:
