@@ -208,7 +208,7 @@ pub fn run(task: &str, opts: &RunOpts) -> Result<()> {
                 other => other.to_string(),
             };
             let same = recent.iter().filter(|x| *x == &sig).count();
-            recent.push(sig);
+            recent.push(sig.clone());
             if recent.len() > 6 { recent.remove(0); }
             if same >= 3 && stall_injections < 6 {
                 stall_injections += 1;
