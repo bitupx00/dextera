@@ -105,7 +105,7 @@ pub fn repair_json(text: &str) -> String {
             }
         }
         // descuido de GLM: `"y":985","note"` -> quitar la comilla suelta tras un dígito
-        if bytes[i].is_ascii_digit() {
+        if b[i].is_ascii_digit() {
             let mut j = i + 1;
             while j < b.len() && b[j].is_ascii_digit() { j += 1; }
             if j < b.len() && b[j] == b'"' {
