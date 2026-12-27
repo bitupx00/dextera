@@ -144,6 +144,9 @@ pub fn run(task: &str, opts: &RunOpts) -> Result<()> {
     let mut history: Vec<Value> = Vec::new();
     let mut last_shot: Arc<Mutex<Vec<u8>>> = Arc::new(Mutex::new(Vec::new()));
     let mut parse_fails = 0;
+    // detector de estancamiento: mismas acción+coords repetidas = micro-bucle
+    let mut recent: Vec<String> = Vec::new();
+    let mut stall_injections = 0u32;
     let mut finished = false;
     let mut mem_stats = (0usize, 0usize, 0usize);
     let _ = &mut mem_stats;
@@ -199,6 +202,23 @@ pub fn run(task: &str, opts: &RunOpts) -> Result<()> {
         };
         parse_fails = 0;
         if let Some(n) = action.note() { mem.add_note(&n)?; }
+        {
+            let sig = match action.kind.as_str() {
+                "click" | "double_click" | "move_cursor" => format!("{}@{},{}", action.kind, action.get_i64("x").unwrap_or(0) / 20, action.get_i64("y").unwrap_or(0) / 20),
+                other => other.to_string(),
+            };
+            let same = recent.iter().filter(|x| *x == &sig).count();
+            recent.push(sig);
+            if recent.len() > 6 { recent.remove(0); }
+            if same >= 3 && stall_injections < 6 {
+                stall_injections += 1;
+                recent.clear();
+                let msg = "ESTANCADO: llevas varios turnos repitiendo la misma acción sin efecto. PAUSA el juego YA (su tecla de pausa), haz screenshot, y reevalúa las NECESIDADES CRÍTICAS de la colonia (comida, abrigo/salud, camas) antes de seguir con la tarea menor. Cambia de estrategia: si un menú no responde, usa Escape y otra vía. Deja una note con el nuevo plan.";
+                eprintln!("[estancamiento {stall_injections}] {sig} x{} -> inyección forzada", same + 1);
+                let _ = std::fs::write("/tmp/dextera/instruction.txt", msg);
+                mem.append_event(&json!({"ts": now(), "turn": turn, "type": "stall", "args": {"signature": sig}, "result": "inyección: pausar y reevaluar prioridades críticas", "ok": true}));
+            }
+        }
         eprintln!("[turno {turn}] -> {} {}{}", action.kind, args_str(&action),
             action.note().map(|n| format!("  | {n}")).unwrap_or_default());
 
