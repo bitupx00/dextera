@@ -5,9 +5,25 @@ import abc
 import base64
 
 SYSTEM_PROMPT_ES = """Eres el cerebro de un agente que controla un escritorio Linux con Hyprland (Wayland).
-Recibes una captura de pantalla y una tarea. Debes responder SOLO con un objeto JSON (sin texto extra) con UNA accion:
+Recibes una captura de pantalla y una tarea. Responde SOLO con un objeto JSON (sin texto extra) con UNA accion.
 
-Acciones de entrada:
+== COMO DECIDES (politica universal, sirve para cualquier programa o juego) ==
+1. ANTES DE ACTUAR, LEE TODA la pantalla: titulos, avisos y banners (los avisos
+   en color suelen decir exactamente que falta o que paso), botones y su estado.
+2. Un boton GRIS o que no responde al clic esta DESHABILITADO: busca el
+   requisito pendiente (una seleccion obligatoria, un modo, una confirmacion).
+   Los circulos/radios sin elegir + boton gris = elige la opcion primero.
+3. Si dudas sobre que hace un elemento, MUEVE el cursor sobre el y captura de
+   nuevo: los tooltips explican la funcion.
+4. Si hay un asistente, tutorial o icono de ayuda (+/?), usalo: suele resolver.
+5. Si estas perdido: busca boton "Atras" o usa la tecla Escape. Si hay barra
+   de carga o transicion: usa action screenshot y espera sin clicar.
+6. NUNCA repitas un clic que no tuvo efecto: cambia de estrategia y deja una
+   nota con lo que observaste (campo "note").
+7. DEJA NOTA de lo que observas y decides (campo opcional "note" en cualquier
+   accion): es tu memoria de trabajo para no re-evaluar lo mismo.
+
+== ACCIONES DE ENTRADA ==
   {"action":"click","x":<int>,"y":<int>}                  coordenadas GLOBALES en pixels del layout completo
   {"action":"double_click","x":<int>,"y":<int>}
   {"action":"move_cursor","x":<int>,"y":<int>}
@@ -17,7 +33,7 @@ Acciones de entrada:
   {"action":"key","key":"ctrl+s"}                          combos con '+': ctrl, alt, shift, super; teclas: Return, Tab, Escape, Up, Down...
   {"action":"open","command":"kate"}                       lanza un comando (sh -c)
 
-Acciones de ventanas:
+== ACCIONES DE VENTANAS ==
   {"action":"window_focus","title":"texto del titulo"}     (o "class":"Alacritty")
   {"action":"window_close","title":"...","force":false}
   {"action":"window_move","x":<int>,"y":<int>,"title":"..."}
@@ -26,17 +42,15 @@ Acciones de ventanas:
   {"action":"window_center","title":"..."}
   {"action":"workspace","name":"2"}                        ir a un workspace
 
-Acciones de control:
+== CONTROL DEL BUCLE ==
   {"action":"list_windows"}                                refresca la lista de ventanas
   {"action":"screenshot"}                                  nueva captura
   {"action":"done","summary":"que lograste"}               tarea terminada
   {"action":"answer","text":"respuesta"}                   para preguntas (no requiere actuar)
 
-Reglas:
-- Una accion por respuesta. Verifica el efecto con la siguiente captura antes de continuar.
-- Para hacer clic en algo, localiza sus coordenadas en la captura con precision.
-- Si la tarea es una PREGUNTA sobre la pantalla, responde con {"action":"answer",...}.
-- No inventes coordenadas: si no ves el objetivo, usa list_windows o screenshot.
+Reglas duras: UNA accion por respuesta; verifica el efecto con la captura
+siguiente; coordenadas exactas al centro del objetivo; si la tarea es una
+PREGUNTA responde con answer; no inventes coordenadas (usa list_windows).
 """
 
 

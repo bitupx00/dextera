@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from dextera.brain.actions import Action, parse_action
+from dextera.brain.memory import SessionMemory
 from dextera.brain.providers.base import Provider
 from dextera.hands.api import HandsAPI
 from dextera.hands.hyprland import Hyprland
@@ -35,11 +36,13 @@ class DriveLoop:
 
     def __init__(self, hands: HandsAPI, provider: Provider, max_turns: int = 12,
                  log: Callable[[str], None] | None = None,
-                 region: tuple[int, int, int, int] | None = None) -> None:
+                 region: tuple[int, int, int, int] | None = None,
+                 memory: "SessionMemory | None" = None) -> None:
         self.hands = hands
         self.provider = provider
         self.max_turns = max_turns
         self.region = region  # (x, y, w, h) del area de juego en coords globales
+        self.memory = memory
         self._log = log or (lambda m: print(m, flush=True))
 
     # ancho maximo enviado al modelo; evita el error clasico de coordenadas
@@ -69,10 +72,19 @@ class DriveLoop:
                 observation_extra = (f" ADVERTENCIA: ya repetiste la misma accion {repeats} veces "
                                      "sin efecto aparente. Revisa la captura: o las coordenadas "
                                      "estan mal o el elemento no responde; elige otra estrategia.")
+                if self.memory is not None and repeats == 2:
+                    self.memory.add_lesson(
+                        f"la accion {action.kind if 'action' in dir() else ''} repetida 3 veces "
+                        "no tuvo efecto: verificar el objetivo real en la captura antes de reintentar")
+            prompt_task = task + observation_extra
+            if self.memory is not None:
+                mem_block = self.memory.render()
+                if mem_block:
+                    prompt_task += "\n\n" + mem_block
             raw = None
             for intento, espera in enumerate((5, 15, 30), 1):
                 try:
-                    raw = self.provider.decide(png, task + observation_extra, history, windows)
+                    raw = self.provider.decide(png, prompt_task, history, windows)
                     break
                 except Exception as e:
                     self._log(f"[turno {turn}] error del cerebro (intento {intento}/3): {e}")
@@ -97,18 +109,30 @@ class DriveLoop:
                 continue
 
             self._log(f"[turno {turn}] -> {action.kind} {json.dumps(action.args, ensure_ascii=False)[:160]}")
+            if self.memory is not None:
+                note = action.args.get("note")
+                if note:
+                    self.memory.add_note(f"[turno {turn}] {note}")
             observation, ok = self._execute(action)
+            if self.memory is not None and not ok and action.kind not in ("done", "answer"):
+                self.memory.add_lesson(f"{action.kind} fallo: {observation[:120]}")
             history.append({"action": {"action": action.kind, **action.args},
                             "observation": observation})
             turns.append(TurnLog(turn, {"action": action.kind, **action.args},
                                  observation, ok, shot_path))
 
             if action.kind == "done":
+                if self.memory is not None:
+                    self.memory.save()
                 return RunResult(True, str(action.args.get("summary", "tarea terminada")), turns)
             if action.kind == "answer":
+                if self.memory is not None:
+                    self.memory.save()
                 return RunResult(True, str(action.args.get("text", "")), turns)
             time.sleep(0.6)  # dejar que la UI reaccione antes de la proxima captura
 
+        if self.memory is not None:
+            self.memory.save()
         return RunResult(False, f"se agotaron los {self.max_turns} turnos", turns)
 
     @classmethod

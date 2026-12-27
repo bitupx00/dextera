@@ -99,7 +99,10 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             print("--region debe ser X,Y,W,H", file=sys.stderr)
             return 2
-    loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns, region=region)
+    from dextera.brain.memory import SessionMemory
+    memory = SessionMemory()
+    loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns,
+                     region=region, memory=memory)
     result = loop.run(args.task)
     print("\n== resultado ==")
     print(("OK: " if result.success else "FALLO: ") + result.summary)
