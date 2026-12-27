@@ -1,0 +1,22 @@
+[package]
+name = "dextera"
+description = "Dextera — beautiful hands for your desktop. Autonomous desktop agent for Hyprland/Wayland with any AI model or CLI agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "dextera"
+path = "src/main.rs"
+
+[dependencies]
+dextera-hands = { path = "../dextera-hands" }
+dextera-brain = { path = "../dextera-brain" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+clap = { version = "4", features = ["derive"] }
+tiny_http = "0.12"
+ureq = { version = "3", features = ["json"] }
