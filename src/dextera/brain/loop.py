@@ -5,6 +5,9 @@ import io
 import json
 import os
 import time
+
+HUD_DIR = "/tmp/dextera"
+
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -127,6 +130,13 @@ class DriveLoop:
                                  observation, ok, shot_path))
 
             if action.kind == "done":
+                try:
+                    with open(f"{HUD_DIR}/status.json", "w") as f:
+                        json.dump({"turn": turn, "max_turns": self.max_turns,
+                                   "state": "done", "task": task[:160],
+                                   "paused": False}, f)
+                except Exception:
+                    pass
                 if self.memory is not None:
                     self.memory.save()
                 return RunResult(True, str(action.args.get("summary", "tarea terminada")), turns)

@@ -46,11 +46,16 @@ def main(argv: list[str] | None = None) -> int:
     p_auto.add_argument("--region", default="0,0,1920,1080")
     p_auto.add_argument("--interval", type=float, default=45.0)
 
+    sub.add_parser("hud", help="barra de control: pausa, detener, instruir al agente en vivo")
     sub.add_parser("doctor", help="diagnosticar el entorno")
     sub.add_parser("hands-test", help="prueba integral segura de las manos")
     sub.add_parser("windows", help="listar ventanas abiertas")
 
     args = ap.parse_args(argv)
+
+    if args.cmd == "hud":
+        from dextera.hud import Hud
+        return Hud().run()
 
     if args.cmd == "doctor":
         from dextera.doctor import doctor
