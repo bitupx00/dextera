@@ -1,0 +1,132 @@
+"""Bucle percibir -> decidir -> actuar -> verificar."""
+from __future__ import annotations
+
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+from manos.brain.actions import Action, parse_action
+from manos.brain.providers.base import Provider
+from manos.hands.api import HandsAPI
+from manos.hands.hyprland import Hyprland
+
+
+@dataclass
+class TurnLog:
+    turn: int
+    action: dict
+    observation: str
+    ok: bool
+    screenshot_path: str = ""
+
+
+@dataclass
+class RunResult:
+    success: bool
+    summary: str
+    turns: list[TurnLog] = field(default_factory=list)
+
+
+class DriveLoop:
+    """Bucle principal del modo run (actuar en el escritorio)."""
+
+    def __init__(self, hands: HandsAPI, provider: Provider, max_turns: int = 12,
+                 log: Callable[[str], None] | None = None) -> None:
+        self.hands = hands
+        self.provider = provider
+        self.max_turns = max_turns
+        self._log = log or (lambda m: print(m, flush=True))
+
+    def run(self, task: str) -> RunResult:
+        history: list[dict] = []
+        turns: list[TurnLog] = []
+        shot_dir = "/tmp/manos"
+        os.makedirs(shot_dir, exist_ok=True)
+
+        for turn in range(1, self.max_turns + 1):
+            png = self.hands.screenshot()
+            shot_path = os.path.join(shot_dir, f"turn-{turn:02d}.png")
+            with open(shot_path, "wb") as f:
+                f.write(png)
+
+            windows = self.hands.list_windows()
+            try:
+                raw = self.provider.decide(png, task, history, windows)
+            except Exception as e:
+                self._log(f"[turno {turn}] error del cerebro: {e}")
+                return RunResult(False, f"error del cerebro en turno {turn}: {e}", turns)
+
+            action = parse_action(raw)
+            if action is None:
+                self._log(f"[turno {turn}] accion invalida: {raw!r}")
+                history.append({"action": raw, "observation": "accion invalida, usa el esquema"})
+                turns.append(TurnLog(turn, raw, "accion invalida", False, shot_path))
+                continue
+
+            self._log(f"[turno {turn}] -> {action.kind} {json.dumps(action.args, ensure_ascii=False)[:160]}")
+            observation, ok = self._execute(action)
+            history.append({"action": {"action": action.kind, **action.args},
+                            "observation": observation})
+            turns.append(TurnLog(turn, {"action": action.kind, **action.args},
+                                 observation, ok, shot_path))
+
+            if action.kind == "done":
+                return RunResult(True, str(action.args.get("summary", "tarea terminada")), turns)
+            if action.kind == "answer":
+                return RunResult(True, str(action.args.get("text", "")), turns)
+            time.sleep(0.6)  # dejar que la UI reaccione antes de la proxima captura
+
+        return RunResult(False, f"se agotaron los {self.max_turns} turnos", turns)
+
+    def _execute(self, action: Action) -> tuple[str, bool]:
+        h = self.hands
+        a = action.args
+        try:
+            if action.kind == "click":
+                r = h.click(a["x"], a["y"], a.get("button", "left"))
+            elif action.kind == "double_click":
+                r = h.double_click(a["x"], a["y"])
+            elif action.kind == "move_cursor":
+                r = h.move_cursor(a["x"], a["y"])
+            elif action.kind == "scroll":
+                r = h.scroll(dy=a.get("dy", 0), dx=a.get("dx", 0), x=a.get("x"), y=a.get("y"))
+            elif action.kind == "drag":
+                r = h.drag(a["x0"], a["y0"], a["x1"], a["y1"])
+            elif action.kind == "type":
+                r = h.type_text(a["text"])
+            elif action.kind == "key":
+                r = h.press(a["key"])
+            elif action.kind == "open":
+                r = h.open_app(a["command"])
+            elif action.kind == "window_focus":
+                r = h.window_focus(title=a.get("title"), klass=a.get("class"))
+            elif action.kind == "window_close":
+                r = h.window_close(title=a.get("title"), klass=a.get("class"),
+                                   force=bool(a.get("force", False)))
+            elif action.kind == "window_move":
+                r = h.window_move(a["x"], a["y"], title=a.get("title"), klass=a.get("class"))
+            elif action.kind == "window_resize":
+                r = h.window_resize(a["w"], a["h"], title=a.get("title"), klass=a.get("class"))
+            elif action.kind == "window_float":
+                r = h.window_float(bool(a.get("on", True)), title=a.get("title"), klass=a.get("class"))
+            elif action.kind == "window_center":
+                r = h.window_center(title=a.get("title"), klass=a.get("class"))
+            elif action.kind == "workspace":
+                r = h.workspace(a["name"])
+            elif action.kind == "list_windows":
+                wins = h.list_windows()
+                r_summary = json.dumps([{"title": w["title"][:40], "class": w["class"],
+                                         "at": w["at"], "size": w["size"]} for w in wins[:16]],
+                                       ensure_ascii=False)
+                return f"ventanas: {r_summary}", True
+            elif action.kind == "screenshot":
+                return "nueva captura en el proximo turno", True
+            elif action.kind in ("done", "answer"):
+                return str(a.get("summary") or a.get("text", "")), True
+            else:
+                return f"accion no implementada: {action.kind}", False
+            return (f"{r.detail}" if r.ok else f"FALLO: {r.detail}"), r.ok
+        except Exception as e:
+            return f"excepcion ejecutando {action.kind}: {e}", False

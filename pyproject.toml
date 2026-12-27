@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manos"
+version = "0.1.0"
+description = "Manos y ojos para tu escritorio Hyprland/Wayland: un agente que ve la pantalla y la manipula (clic, teclado, ventanas) con cualquier modelo o agente de IA."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Bitupx" }]
+keywords = ["hyprland", "wayland", "computer-use", "agent", "automation", "omarchy"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Desktop Environment :: Window Managers",
+]
+dependencies = [
+  "pywayland>=0.4.19",
+]
+
+[project.optional-dependencies]
+guide = ["pillow>=10.0"]
+dev = ["pytest>=8.0", "pillow>=10.0"]
+
+[project.scripts]
+manos = "manos.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"manos.wayland_protocols" = ["**/*.py"]

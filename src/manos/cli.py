@@ -1,0 +1,117 @@
+"""CLI de manos."""
+from __future__ import annotations
+
+import argparse
+import sys
+
+from manos import __version__
+from manos.config import Config
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="manos",
+        description="manos: manos y ojos para tu escritorio Hyprland/Wayland con cualquier IA.",
+    )
+    ap.add_argument("--version", action="version", version=f"manos {__version__}")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_run = sub.add_parser("run", help="ejecutar una tarea actuando en el escritorio")
+    p_run.add_argument("task", help="tarea en lenguaje natural")
+    p_run.add_argument("--dry-run", action="store_true", help="solo planificar, no ejecutar")
+    p_run.add_argument("--max-turns", type=int, default=None)
+    p_run.add_argument("--yes", "-y", action="store_true",
+                       help="no pedir confirmacion en acciones destructivas")
+
+    p_ask = sub.add_parser("ask", help="preguntar que hay en la pantalla (solo mirar)")
+    p_ask.add_argument("question")
+
+    p_guide = sub.add_parser("guide", help="responder con captura anotada flotante")
+    p_guide.add_argument("question")
+
+    sub.add_parser("doctor", help="diagnosticar el entorno")
+    sub.add_parser("hands-test", help="prueba integral segura de las manos")
+    sub.add_parser("windows", help="listar ventanas abiertas")
+
+    args = ap.parse_args(argv)
+
+    if args.cmd == "doctor":
+        from manos.doctor import doctor
+        return doctor()
+
+    if args.cmd == "hands-test":
+        from manos.hands.selftest import hands_test
+        return hands_test()
+
+    if args.cmd == "windows":
+        from manos.hands.hyprland import Hyprland
+        for w in Hyprland().clients():
+            if w.hidden or w.size[0] == 0:
+                continue
+            print(f"  [{w.workspace}] {w.klass:<18} {w.title[:60]:<60} "
+                  f"at={w.at} size={w.size} pid={w.pid}")
+        return 0
+
+    cfg = Config.load()
+    if args.cmd == "run":
+        cfg.dry_run = cfg.dry_run or args.dry_run
+    from manos.hands.api import HandsAPI
+    from manos.hands.hyprland import Hyprland
+    from manos.brain.providers import make_provider
+
+    try:
+        provider = make_provider(cfg)
+    except Exception as e:
+        print(f"error de configuracion del proveedor: {e}", file=sys.stderr)
+        print("ejemplo de ~/.config/manos/config.toml:", file=sys.stderr)
+        print(EXAMPLE_TOML, file=sys.stderr)
+        return 2
+
+    def confirm(what: str) -> bool:
+        if getattr(args, "yes", False) or not cfg.confirm_destructive:
+            return True
+        r = input(f"  CONFIRMAR accion destructiva: {what}? [s/N] ")
+        return r.strip().lower() in ("s", "si", "sí", "y", "yes")
+
+    hands = HandsAPI(dry_run=cfg.dry_run, on_destructive=confirm)
+
+    if args.cmd in ("ask", "guide"):
+        from manos.guide import guide_question
+        try:
+            res = guide_question(hands, provider, args.question, show=(args.cmd == "guide"))
+        except Exception as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(res.get("answer", "(sin respuesta)"))
+        if res.get("path"):
+            print(f"captura anotada: {res['path']}")
+        return 0
+
+    # run
+    from manos.brain.loop import DriveLoop
+    loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns)
+    result = loop.run(args.task)
+    print("\n== resultado ==")
+    print(("OK: " if result.success else "FALLO: ") + result.summary)
+    for t in result.turns:
+        print(f"  turno {t.turn:02d} [{'ok' if t.ok else 'XX'}] {t.observation[:100]}")
+    hands.close()
+    return 0 if result.success else 1
+
+
+EXAMPLE_TOML = """\
+# ~/.config/manos/config.toml
+[provider]
+kind = "openai-compatible"          # openai-compatible|anthropic|gemini|ollama|agent_cli
+model = "glm-4.6v"
+base_url = "https://api.z.ai/api/paas/v4"
+api_key_env = "Z_AI_API_KEY"        # la clave se lee del entorno, nunca del archivo
+
+[provider]
+kind = "agent_cli"
+command = "hermes -p {prompt}"      # cualquier agente CLI como cerebro
+
+[general]
+max_turns = 12
+confirm_destructive = true
+"""
