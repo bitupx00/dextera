@@ -82,3 +82,45 @@ confirmacion, `--dry-run` que ejecutaba de verdad.
 - Checklist de supervivencia al elegir equipo (cocinero 8+).
 - Pausa del juego mientras piensa; HUD pausa/detener funcionando en vivo.
 - Velocidad: medir turnos/minuto y latencia p50 por decision.
+
+## G. Run12 (27-12, 95 turnos, 40 min de video) — que si funciono y que no
+
+FUNCIONO (por primera vez, verificable en el log):
+- Plan con prerrequisitos en note antes de actuar (turno 2) y ejecucion de la
+  cadena: designar arboles -> zona de almacen -> Arquitectura (turnos 27-30).
+- Checklist del equipo contra TODAS las necesidades (Cocina/Tiro/Construccion/
+  Medicina) con conteo de intentos 2..7 y regla de parada (turnos 12-17).
+- Caza designada por Fauna (turno 58), 3 camas designadas (turno 88).
+- Gestin del tiempo: x3 activado y "el juego corrio toda la noche" (17 h de
+  juego entre capturas, turno 91), carta de evento atendida.
+- Canal de instrucciones en vivo del HUD: 4 inyecciones, las 4 obedecidas al
+  turno siguiente. Supervisor: detecto "Emergencia medica sin atender" e
+  inyecto el rescate. Rejilla de coordenadas: cero confusion de escala.
+
+FALLO:
+- La colonia colapsa al dia 3: Lynx muere de inanicion, Erisen de aturdimiento
+  y rabia; solo Paynes sigue. Causas: (1) ~55 turnos (media hora real) gastados
+  en meta-gestion de la pausa antes de las ordenes de supervivencia; (2) camas
+  designadas pero sin madera acarreada ni constructor sano; (3) cadena de comida
+  (caza) demasiado tarde y en invierno; (4) el agente leia el RELOJ DE LINUX
+  (barra del sistema) como si fuera el reloj del juego y creia que "1 min por
+  turno" = juego corriendo lento.
+
+## H. Errores nuevos y sus correcciones (commit f9ad4c8 + siguientes)
+19. **Teoria envenenada en las notas** (run11: "multiplicar coords x1,2245")
+    que se reinyectaba cada turno -> 60 turnos clicando al vacio. Fix: rejilla
+    de coordenadas (Set-of-Mark) + "coordenadas tal cual" (politica 15) +
+    memoria recortada (6 notas/8 lecciones). Resuelto.
+20. **Bucle infinito en seleccion de personajes** (equipo "nunca valido").
+    Fix: regla de parada max 8 intentos y aceptar el mejor (politica 14). Resuelto.
+21. **El HUD tapaba el reloj del juego** (la barra se estiraba con objetivos
+    largos). Fix: `wraplength` que acota el HUD a ~760 px. Resuelto.
+22. **Reloj del sistema confundido con el del juego** + widget de musica
+    ("No se esta reproduciendo") leido como estado de pausa -> toggles de pausa
+    inutiles. Fix: instruccion en vivo (reloj del juego = columna derecha) y
+    politica 16 (identifica el reloj DEL programa). Resuelto por instruccion;
+    la politica lo generaliza.
+23. **Sin prioridad de supervivencia**: infraestructura antes que hambre/abio.
+    Fix: politica 17 (necesidades criticas primero). Aplicada, a validar.
+24. El run murio por `timeout 3300` (55 min) en turno 95. Fix: los runs de demo
+    llevan `--max-turns` y un timeout coherentes (ej. 240 turnos / 90 min).
