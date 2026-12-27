@@ -104,6 +104,20 @@ pub fn repair_json(text: &str) -> String {
                 }
             }
         }
+        // descuido de GLM: `"y":985","note"` -> quitar la comilla suelta tras un dígito
+        if bytes[i].is_ascii_digit() {
+            let mut j = i + 1;
+            while j < b.len() && b[j].is_ascii_digit() { j += 1; }
+            if j < b.len() && b[j] == b'"' {
+                let mut k = j + 1;
+                while k < b.len() && (b[k] as char).is_whitespace() { k += 1; }
+                if k < b.len() && (b[k] == b',' || b[k] == b'}') {
+                    out.push_str(&text[i..j]);
+                    i = j + 1;
+                    continue;
+                }
+            }
+        }
         let ch = text[i..].chars().next().unwrap();
         out.push(ch);
         i += ch.len_utf8();
@@ -195,6 +209,12 @@ mod tests {
     #[test] fn extracts_from_fences() { let a = parse_action("Claro:\n```json\n{\"action\":\"type\",\"text\":\"hola {x} \"}\n```").unwrap(); assert_eq!(a.kind, "type"); assert_eq!(a.get_str("text"), Some("hola {x} ")); }
     #[test] fn repairs_missing_y() { let a = parse_action(r#"{"action":"click","x":394,415}"#).unwrap(); assert_eq!(a.get_i64("x"), Some(394)); assert_eq!(a.get_i64("y"), Some(415)); }
     #[test] fn coerces() { let a = parse_action(r#"{"action":"window_float","on":"false","title":"x"}"#).unwrap(); assert_eq!(a.get_bool("on"), Some(false)); let b = parse_action(r#"{"action":"scroll","dy":"-3"}"#).unwrap(); assert_eq!(b.get_i64("dy"), Some(-3)); }
+    #[test] fn repairs_stray_quote_after_number() {
+        let a = parse_action(r#"{"action":"click","x":652,"y":985","note":"borrar zona"}"#).unwrap();
+        assert_eq!(a.get_i64("y"), Some(985)); assert_eq!(a.get_str("note"), Some("borrar zona"));
+        let b = parse_action("{\"action\":\"click\",\"x\":1145,\"y\":435\",\"note\":\"El area sigue viva\"}").unwrap();
+        assert_eq!(b.get_i64("y"), Some(435));
+    }
     #[test] fn rejects_unknown_and_missing() { assert!(parse_action(r#"{"action":"rm","x":1}"#).is_none()); assert!(parse_action(r#"{"action":"click","x":1}"#).is_none()); }
     #[test] fn handles_glm_malformed() { let a = parse_action("\n{\"action\":\"click\",\"x\":786,392}").unwrap(); assert_eq!(a.get_i64("y"), Some(392)); }
 }

@@ -193,8 +193,8 @@ pub fn run(task: &str, opts: &RunOpts) -> Result<()> {
             parse_fails += 1;
             eprintln!("[turno {turn}] el modelo no devolvió JSON de acción válido: {:?}", raw.chars().take(160).collect::<String>());
             history.push(json!({"role": "assistant", "content": raw.chars().take(400).collect::<String>()}));
-            history.push(json!({"role": "user", "content": "Tu salida no es un JSON de acción válido. Responde SOLO un objeto JSON como {\"action\":\"click\",\"x\":120,\"y\":340} siguiendo el esquema."}));
-            if parse_fails >= 4 { bail!("el modelo no produce JSON de acción válido ({parse_fails} veces)"); }
+            history.push(json!({"role": "user", "content": "Tu salida no es un JSON de acción válido (revisa comillas y comas: los números van sin comillas). Responde SOLO un objeto JSON como {\"action\":\"click\",\"x\":120,\"y\":340} siguiendo el esquema; note corto."}));
+            if parse_fails >= 8 { bail!("el modelo no produce JSON de acción válido ({parse_fails} veces)"); }
             continue;
         };
         parse_fails = 0;
