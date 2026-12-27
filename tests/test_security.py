@@ -82,13 +82,18 @@ def test_capturas_en_dir_privado_y_limpieza():
 
     prov = FakeProv()
     loop = DriveLoop(hands=make_hands(), provider=prov, max_turns=3)
+    import glob
+    base = tempfile.gettempdir()
+    antes = set(glob.glob(os.path.join(base, "dextera-shots-*")))
     with patch.object(HandsAPI, "screenshot", return_value=b"png"), \
          patch.object(HandsAPI, "list_windows", return_value=[]):
         loop.run("t")
     assert prov.dirs and all(m == "0o700" for m in prov.dirs), prov.dirs
-    # limpieza: el directorio de ESTA sesion ya no existe
-    import glob
-    assert prov.paths and not any(os.path.exists(p) for p in prov.paths), prov.paths
+    # limpieza: el directorio de ESTA sesion (el nuevo) ya no existe;
+    # los de otras sesiones vivas que compartan el tmpdir no son nuestros
+    nuestros = [p for p in prov.paths if p not in antes]
+    assert nuestros, "no se identifico el dir de esta sesion"
+    assert not any(os.path.exists(p) for p in nuestros), nuestros
 
 
 # SEC-04: la key de Gemini va en header, no en la URL
