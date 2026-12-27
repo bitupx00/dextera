@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dextera</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  :root{
+    --bg:#0a0e0b; --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.07);
+    --line:rgba(201,169,97,.22); --line2:rgba(201,169,97,.4); --text:#ece4d4; --muted:#9ba795; --cyan:#c9a961;
+    --cyan2:#e0c17f; --green:#5cbf7a; --red:#d9534f; --amber:#e0a84a;
+  }
+  *{box-sizing:border-box; scrollbar-width:thin; scrollbar-color:rgba(201,169,97,.35) transparent}
+  *::-webkit-scrollbar{width:8px;height:8px} *::-webkit-scrollbar-thumb{background:rgba(201,169,97,.3);border-radius:8px}
+  *::-webkit-scrollbar-track{background:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    color:var(--text); background:
+      radial-gradient(1100px 520px at 15% -10%, rgba(201,169,97,.13), transparent 60%),
+      radial-gradient(900px 520px at 95% 115%, rgba(28,77,52,.5), transparent 60%),
+      var(--bg);
+    min-height:100vh; padding:14px 16px; display:flex; flex-direction:column; gap:12px;
+  }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px;
+        backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  header{display:flex; align-items:center; gap:14px; padding:12px 16px}
+  .logo{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;
+        box-shadow:0 0 0 1px rgba(201,169,97,.5), 0 0 22px rgba(201,169,97,.35)}
+  .brand{font-family:Georgia,"Times New Roman",serif; font-weight:700; letter-spacing:.22em; font-size:16px; color:#f1e9d6}
+  .brand small{display:block; letter-spacing:0; font-weight:500; color:var(--muted); font-size:11px; margin-top:2px}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+        background:var(--card2); border:1px solid var(--line); font-size:12px; font-weight:600}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+  .running .dot{background:var(--green); animation:pulse 1.6s infinite}
+  .paused .dot{background:var(--amber)} .stopped .dot,.error .dot{background:var(--red)} .done .dot{background:var(--cyan)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,191,122,.55)}70%{box-shadow:0 0 0 9px rgba(92,191,122,0)}100%{box-shadow:0 0 0 0 rgba(92,191,122,0)}}
+  .spacer{flex:1}
+  .turn{font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px}
+  .turn b{color:var(--text)}
+  .bar{height:4px; width:160px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b48a3f,#e0c17f);transition:width .5s}
+  main{display:grid; grid-template-columns: 1.5fr 1fr; gap:12px; flex:1; min-height:0}
+  .col{display:flex; flex-direction:column; gap:12px; min-height:0}
+  .card h3{margin:0; padding:10px 14px 6px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700}
+  .objective{padding:0 14px 12px; font-size:13px; line-height:1.45; color:var(--text);
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .action{display:flex; align-items:center; gap:10px; padding:12px 14px}
+  .kind{font-family:"JetBrains Mono","SF Mono",Menlo,monospace; font-size:13px; color:var(--cyan2); font-weight:700}
+  .args{font-family:Menlo,monospace; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1}
+  .note{padding:0 14px 12px; font-size:12px; color:#c7d3e6; line-height:1.5; max-height:64px; overflow:auto}
+  .feed{flex:1; overflow:auto; padding:4px 14px 12px; font-family:Menlo,monospace; font-size:11.5px}
+  .feed .row{display:flex; gap:10px; padding:5px 0; border-top:1px solid rgba(255,255,255,.05); animation:fade .4s}
+  .feed .t{color:var(--muted); min-width:46px} .feed .k{color:var(--cyan2); min-width:86px}
+  .feed .o{color:#b8c6dc; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .feed .bad .o{color:#f0a29f}
+  .empty{color:var(--muted); font-family:"Inter",system-ui,sans-serif; padding:14px 0; font-size:12px}
+  .empty code{color:var(--cyan2); background:rgba(201,169,97,.1); padding:2px 6px; border-radius:6px}
+  @keyframes fade{from{opacity:0; transform:translateY(-3px)}to{opacity:1}}
+  .btns{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 14px}
+  button{border:1px solid var(--line); background:var(--card2); color:var(--text); padding:12px 14px; border-radius:12px;
+         font:inherit; font-weight:700; font-size:13px; cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:8px}
+  button:hover{background:rgba(255,255,255,.12); transform:translateY(-1px)}
+  button.primary{background:linear-gradient(135deg,#e0c17f,#b48a3f); color:#1a1408; border:0; box-shadow:0 8px 24px rgba(201,169,97,.3)}
+  button.danger{background:rgba(217,83,79,.14); border-color:rgba(217,83,79,.45); color:#f0a29f}
+  button.danger:hover{background:rgba(217,83,79,.24)}
+  .tabs{display:flex; gap:6px; padding:10px 14px 0}
+  .tab{padding:7px 12px; border-radius:9px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; border:1px solid transparent}
+  .tab.on{color:var(--cyan2); background:rgba(201,169,97,.12); border-color:rgba(201,169,97,.4)}
+  .list{padding:8px 14px 12px; font-size:12px; line-height:1.45; overflow:auto; max-height:150px}
+  .list div{padding:6px 0; border-top:1px solid rgba(255,255,255,.05); color:#c7d3e6}
+  .list div:first-child{border-top:0}
+  footer{display:flex; gap:10px; align-items:center; padding:10px 12px}
+  input{flex:1; background:rgba(0,0,0,.35); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:12px 14px; font:inherit; font-size:13px; outline:0}
+  input:focus{border-color:rgba(201,169,97,.6); box-shadow:0 0 0 3px rgba(201,169,97,.15)}
+  .hint{font-size:11px; color:var(--muted); padding:0 4px; white-space:nowrap}
+  kbd{background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:10.5px; color:var(--text)}
+  .toast{position:fixed; right:18px; bottom:18px; padding:10px 14px; border-radius:12px; background:rgba(201,169,97,.15); border:1px solid rgba(201,169,97,.45); color:var(--cyan2); font-size:12px; font-weight:600; opacity:0; transition:.3s; pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="card">
+  <img class="logo" src="/logo.png" alt="Dextera">
+  <div class="brand">DEXTERA<small>agente de escritorio autónomo</small></div>
+  <div class="pill" id="pill"><span class="dot"></span><span id="state">sin agente</span></div>
+  <div class="spacer"></div>
+  <div class="turn">turno <b id="turn">–</b>/<span id="max">–</span></div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+
+<main>
+  <div class="col">
+    <div class="card" style="flex:0 0 auto">
+      <h3>Objetivo</h3>
+      <div class="objective" id="objective">Esperando a un agente…</div>
+    </div>
+    <div class="card" style="flex:0 0 auto">
+      <h3>Acción actual</h3>
+      <div class="action"><span class="kind" id="kind">—</span><span class="args" id="args">esperando la primera acción del agente</span></div>
+      <div class="note" id="note"></div>
+    </div>
+    <div class="card" style="flex:1">
+      <h3>Actividad</h3>
+      <div class="feed" id="feed"><div class="empty">Sin actividad todavía — inicia un agente con <code>dextera autonomous "objetivo"</code></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card" style="flex:0 0 auto">
+      <h3>Control</h3>
+      <div class="btns">
+        <button id="pause" class="primary">⏸ Pausa</button>
+        <button id="stop" class="danger">⏹ Detener</button>
+      </div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="tabs">
+        <div class="tab on" data-tab="lessons">Lecciones</div>
+        <div class="tab" data-tab="notes">Notas del agente</div>
+      </div>
+      <div class="list" id="lessons"></div>
+      <div class="list" id="notes" style="display:none"></div>
+    </div>
+    <div class="card" style="flex:0 0 auto">
+      <h3>Instruir en vivo</h3>
+      <footer style="padding:6px 12px 12px">
+        <input id="instr" placeholder="Escribe una instrucción: el agente la lee en su próximo turno…">
+        <button class="primary" id="send" style="white-space:nowrap">Enviar ▸</button>
+      </footer>
+      <div class="hint" style="padding:0 14px 10px"><kbd>F1</kbd> ayuda · <kbd>F2</kbd> pausa/reanudar · <kbd>F3</kbd> detener</div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let paused=false, tab='lessons';
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+async function api(path, opts){ const r = await fetch(path, opts); return r.json(); }
+
+function renderStatus(st){
+  const p=$('pill'); p.className='pill '+(st.cls||'');
+  $('state').textContent = st.label;
+  $('turn').textContent = st.turn ?? '–'; $('max').textContent = st.max_turns ?? '–';
+  $('prog').style.width = (st.turn && st.max_turns ? Math.min(100, 100*st.turn/st.max_turns) : 0) + '%';
+  if(st.task) $('objective').textContent = st.task;
+  paused = !!st.paused_flag;
+  $('pause').textContent = paused ? '▶ Reanudar' : '⏸ Pausa';
+  if(st.lessons){ $('lessons').innerHTML = st.lessons.map(l=>`<div>• ${esc(l)}</div>`).join('') || '<div style="color:#8da2c0">Sin lecciones todavía</div>'; }
+  if(st.notes){ $('notes').innerHTML = st.notes.map(n=>`<div>• ${esc(n)}</div>`).join('') || '<div style="color:#8da2c0">Sin notas todavía</div>'; }
+}
+
+function renderEvents(rows){
+  const feed=$('feed');
+  feed.innerHTML = rows.slice(-9).reverse().map(e=>{
+    const d=new Date(e.ts*1000); const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    return `<div class="row ${e.ok?'':'bad'}"><span class="t">${hh}</span><span class="k">${esc(e.kind)}</span><span class="o" title="${esc(e.note||'')}">${esc(e.observation||e.args_json||'')}</span></div>`;
+  }).join('');
+  const last=rows[rows.length-1];
+  if(last){ $('kind').textContent=last.kind; $('args').textContent=last.args_json||''; $('note').textContent=last.note||''; }
+}
+
+async function refresh(){
+  try{ renderStatus(await api('/api/status')); }catch(e){}
+  try{ renderEvents(await api('/api/events?limit=9')); }catch(e){}
+}
+$('pause').onclick = async()=>{ const r=await api('/api/pause',{method:'POST'}); toast(r.paused?'Pausado':'Reanudado'); refresh(); };
+$('stop').onclick = async()=>{ await api('/api/stop',{method:'POST'}); toast('Detención solicitada'); refresh(); };
+$('send').onclick = async()=>{
+  const t=$('instr').value.trim(); if(!t) return;
+  await api('/api/instruct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  $('instr').value=''; toast('Instrucción enviada al agente'); refresh();
+};
+$('instr').addEventListener('keydown', e=>{ if(e.key==='Enter') $('send').click(); });
+document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{ tab=el.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===el));
+  $('lessons').style.display = tab==='lessons'?'':'none'; $('notes').style.display = tab==='notes'?'':'none'; });
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>

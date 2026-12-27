@@ -152,10 +152,29 @@ class DriveLoop:
                 if note:
                     self.memory.add_note(f"[turno {turn}] {note}")
             observation, ok = self._execute(action)
+            # evento para la UI (feed en vivo)
+            try:
+                os.makedirs(HUD_DIR, exist_ok=True)
+                with open(f"{HUD_DIR}/events.jsonl", "a") as f:
+                    f.write(json.dumps({"turn": turn, "kind": action.kind,
+                                        "args": {k: (str(v)[:80]) for k, v in action.args.items()},
+                                        "note": str(action.args.get("note", ""))[:240],
+                                        "ok": ok, "observation": observation[:160],
+                                        "ts": int(time.time())}, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
             if self.memory is not None and not ok and action.kind not in ("done", "answer"):
                 self.memory.add_lesson(f"{action.kind} fallo: {observation[:120]}")
             history.append({"action": {"action": action.kind, **action.args},
                             "observation": observation})
+            # notas publicadas para la UI
+            if self.memory is not None:
+                try:
+                    with open(f"{HUD_DIR}/notes.json", "w") as f:
+                        json.dumps = json.dumps  # noqa
+                        f.write(json.dumps(self.memory.notes[-8:], ensure_ascii=False))
+                except Exception:
+                    pass
             turns.append(TurnLog(turn, {"action": action.kind, **action.args},
                                  observation, ok, shot_path))
 
@@ -233,7 +252,8 @@ class DriveLoop:
         try:
             with open(f"{HUD_DIR}/status.json", "w") as f:
                 json.dump({"turn": turn, "max_turns": self.max_turns, "state": state,
-                           "task": task[:160], "paused": paused}, f)
+                           "task": task[:160], "paused": paused,
+                           "ts": int(time.time())}, f)  # heartbeat para la UI
         except Exception:
             pass
 

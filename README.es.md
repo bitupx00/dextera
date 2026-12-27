@@ -1,5 +1,7 @@
 # Dextera
 
+<img src="docs/assets/dextera-logo.png" alt="Dextera" width="150" align="right" />
+
 **Hermosas manos para tu escritorio.**
 Un agente autónomo que *ve* tu pantalla, *razona* con el modelo de IA que tú elijas y *toca* el escritorio: clics, teclado, ventanas, workspaces. Sin root, 100% Wayland.
 

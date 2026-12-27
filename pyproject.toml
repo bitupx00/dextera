@@ -34,3 +34,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "dextera.wayland_protocols" = ["**/*.py"]
+"dextera.web" = ["*.html", "*.png"]

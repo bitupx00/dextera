@@ -1,5 +1,7 @@
 # Dextera
 
+<img src="docs/assets/dextera-logo.png" alt="Dextera" width="150" align="right" />
+
 **Beautiful hands for your desktop.**
 An autonomous agent that *sees* your screen, *reasons* with the AI model of your choice and *touches* the desktop: clicks, typing, windows, workspaces. No root, 100% Wayland.
 

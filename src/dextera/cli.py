@@ -49,16 +49,22 @@ def main(argv: list[str] | None = None) -> int:
     p_auto.add_argument("--target-app", default=None)
     p_auto.add_argument("--interval", type=float, default=45.0)
 
-    sub.add_parser("hud", help="barra de control: pausa, detener, instruir al agente en vivo")
+    p_ui = sub.add_parser("ui", help="dashboard moderno: estado en vivo, pausa, detener, instruir, lecciones")
+    p_ui.add_argument("--port", type=int, default=8766)
+    p_ui.add_argument("--no-window", action="store_true")
+    sub.add_parser("hud", help="(alias de ui) panel de control del agente")
     sub.add_parser("doctor", help="diagnosticar el entorno")
     sub.add_parser("hands-test", help="prueba integral segura de las manos")
     sub.add_parser("windows", help="listar ventanas abiertas")
 
     args = ap.parse_args(argv)
 
-    if args.cmd == "hud":
-        from dextera.hud import Hud
-        return Hud().run()
+    if args.cmd in ("ui", "hud"):
+        from dextera.ui import main as ui_main
+        argv = ["--port", str(args.port)] if getattr(args, "port", None) else []
+        if getattr(args, "no_window", False):
+            argv.append("--no-window")
+        return ui_main(argv)
 
     if args.cmd == "doctor":
         from dextera.doctor import doctor
