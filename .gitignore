@@ -6,5 +6,8 @@ dist/
 .pytest_cache/
 .venv/
 venv/
-*.png
-!docs/*.png
+# capturas sueltas del dia a dia (no assets)
+/*.png
+/tmp/
+!docs/assets/*.png
+!src/dextera/web/*.png
