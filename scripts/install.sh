@@ -23,8 +23,8 @@ pip install -e '.[guide,dev]'
 
 echo
 echo "== listo =="
-echo "  1. deft doctor        # diagnostico"
-echo "  2. deft hands-test    # 6 pruebas reales"
-echo "  3. copia examples/config.toml a ~/.config/deft/config.toml y pon tu cerebro"
+echo "  1. dextera doctor        # diagnostico"
+echo "  2. dextera hands-test    # 6 pruebas reales"
+echo "  3. copia examples/config.toml a ~/.config/dextera/config.toml y pon tu cerebro"
 echo "  4. export Z_AI_API_KEY=...   (o la clave de tu proveedor)"
-echo "  5. deft run \"abre kate y escribe hola\""
+echo "  5. dextera run \"abre kate y escribe hola\""

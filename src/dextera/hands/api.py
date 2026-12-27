@@ -5,10 +5,10 @@ import base64
 from dataclasses import dataclass, field
 from typing import Callable
 
-from deft.hands import keyboard
-from deft.hands.hyprland import Client, Hyprland, HyprlandError
-from deft.hands.pointer import VirtualPointer
-from deft.hands.screen import capture
+from dextera.hands import keyboard
+from dextera.hands.hyprland import Client, Hyprland, HyprlandError
+from dextera.hands.pointer import VirtualPointer
+from dextera.hands.screen import capture
 
 
 class HandsError(RuntimeError):

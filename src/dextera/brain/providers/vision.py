@@ -5,9 +5,9 @@ import json
 import urllib.error
 import urllib.request
 
-from deft.brain.actions import extract_json
-from deft.brain.providers.base import SYSTEM_PROMPT_ES, Provider
-from deft.brain.providers.openai_compatible import OpenAICompatibleProvider
+from dextera.brain.actions import extract_json
+from dextera.brain.providers.base import SYSTEM_PROMPT_ES, Provider
+from dextera.brain.providers.openai_compatible import OpenAICompatibleProvider
 
 
 class AnthropicProvider(Provider):

@@ -3,18 +3,18 @@ from __future__ import annotations
 
 import time
 
-from deft.hands.api import HandsAPI
-from deft.hands.hyprland import Hyprland
-from deft.hands.pointer import VirtualPointer
-from deft.hands import keyboard
-from deft.hands.screen import capture
+from dextera.hands.api import HandsAPI
+from dextera.hands.hyprland import Hyprland
+from dextera.hands.pointer import VirtualPointer
+from dextera.hands import keyboard
+from dextera.hands.screen import capture
 
 
 def hands_test() -> int:
     hypr = Hyprland()
     results: list[tuple[str, bool, str]] = []
 
-    print("== deft hands-test ==\n(puede que veas moverse el cursor: es normal)\n")
+    print("== dextera hands-test ==\n(puede que veas moverse el cursor: es normal)\n")
 
     # 1. IPC: listar ventanas
     try:
@@ -50,7 +50,7 @@ def hands_test() -> int:
         results.append(("teclado (wtype)", False, str(e)[:150]))
 
     # 5. manipulacion de ventanas: mover, redimensionar y cerrar una propia
-    title = "deft-win-test"
+    title = "dextera-win-test"
     try:
         hypr.exec_cmd(f"alacritty --title {title} -e bash")
         win = None

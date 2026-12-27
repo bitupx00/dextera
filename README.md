@@ -1,4 +1,4 @@
-# Deft
+# Dextera
 
 **Beautiful hands for your desktop.**
 Un agente que *ve* tu pantalla, *piensa* con el modelo de IA que tú quieras y *toca* el escritorio: clic, teclado, ventanas, workspaces. Sin root, 100% Wayland.
@@ -23,17 +23,17 @@ Un agente que *ve* tu pantalla, *piensa* con el modelo de IA que tú quieras y *
 
 ```bash
 sudo pacman -S --needed grim wtype          # ojos y teclado
-git clone https://github.com/bitupx00/deft && cd deft
+git clone https://github.com/bitupx00/dextera && cd dextera
 pip install -e '.[guide]'                   # guide necesita Pillow
-deft doctor                                # diagnostico del entorno
-deft hands-test                            # prueba integral segura (6 pruebas reales)
+dextera doctor                                # diagnostico del entorno
+dextera hands-test                            # prueba integral segura (6 pruebas reales)
 ```
 
 En otras distros: instala `grim`, `wtype`, `hyprland` y un compositor wlroots; `pip install pywayland`.
 
 ## Configura tu cerebro
 
-`~/.config/deft/config.toml` — la clave SIEMPRE por entorno, nunca en el archivo:
+`~/.config/dextera/config.toml` — la clave SIEMPRE por entorno, nunca en el archivo:
 
 ```toml
 [provider]
@@ -57,13 +57,13 @@ confirm_destructive = true
 ## Uso
 
 ```bash
-deft run "Abre kate y escribe hola mundo"      # actua en el escritorio (con verificacion)
-deft run --dry-run "..."                       # solo muestra el plan de acciones
-deft ask "cuantas ventanas tengo abiertas?"    # solo mira y responde
-deft guide "encierra en un circulo el boton X" # captura anotada flotante (mpv)
-deft windows                                   # lista ventanas como las ve manos
-deft doctor                                    # diagnostico
-deft hands-test                                # 6 pruebas reales seguras
+dextera run "Abre kate y escribe hola mundo"      # actua en el escritorio (con verificacion)
+dextera run --dry-run "..."                       # solo muestra el plan de acciones
+dextera ask "cuantas ventanas tengo abiertas?"    # solo mira y responde
+dextera guide "encierra en un circulo el boton X" # captura anotada flotante (mpv)
+dextera windows                                   # lista ventanas como las ve manos
+dextera doctor                                    # diagnostico
+dextera hands-test                                # 6 pruebas reales seguras
 ```
 
 ## Como funciona (bucle percibir → decidir → actuar → verificar)
@@ -73,7 +73,7 @@ deft hands-test                                # 6 pruebas reales seguras
 3. **Actuar**: `deft.hands` ejecuta con el puntero virtual / wtype / IPC de Hyprland.
 4. **Verificar**: nueva captura; el cerebro decide si logró el efecto o corrige.
 
-Esquema completo de acciones: `src/deft/brain/actions.py` — el sistema pide al modelo **solo JSON**, tolera fences markdown y texto alrededor.
+Esquema completo de acciones: `src/dextera/brain/actions.py` — el sistema pide al modelo **solo JSON**, tolera fences markdown y texto alrededor.
 
 ## Cerebro = tu agente CLI (Hermes, OpenClaw, …)
 
@@ -101,7 +101,7 @@ src/deft/
 │   └── loop.py      #   bucle con verificacion y log por turno
 ├── guide.py         # modo guia: captura anotada (circulos/flechas/etiquetas) flotante
 ├── doctor.py        # diagnostico del entorno
-└── cli.py           # deft run|ask|guide|doctor|hands-test|windows
+└── cli.py           # dextera run|ask|guide|doctor|hands-test|windows
 ```
 
 ## Seguridad (modelo de amenazas honesto)
@@ -122,7 +122,7 @@ src/deft/
 
 ```bash
 python -m pytest tests/        # 35+ unitarias (parser acciones, IPC, bucle, adaptador CLI)
-deft hands-test               # 6 pruebas reales seguras sobre tu escritorio
+dextera hands-test               # 6 pruebas reales seguras sobre tu escritorio
 ```
 
 ## Licencia

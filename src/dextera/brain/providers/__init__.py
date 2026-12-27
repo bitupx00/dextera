@@ -1,11 +1,11 @@
 """Fabrica de proveedores a partir de la configuracion."""
 from __future__ import annotations
 
-from deft.brain.providers.agent_cli import AgentCliProvider
-from deft.brain.providers.base import Provider
-from deft.brain.providers.vision import AnthropicProvider, GeminiProvider, OllamaProvider
-from deft.brain.providers.openai_compatible import OpenAICompatibleProvider
-from deft.config import Config, ProviderConfig
+from dextera.brain.providers.agent_cli import AgentCliProvider
+from dextera.brain.providers.base import Provider
+from dextera.brain.providers.vision import AnthropicProvider, GeminiProvider, OllamaProvider
+from dextera.brain.providers.openai_compatible import OpenAICompatibleProvider
+from dextera.config import Config, ProviderConfig
 
 
 def make_provider(cfg: Config) -> Provider:

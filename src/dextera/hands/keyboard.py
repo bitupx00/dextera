@@ -85,7 +85,7 @@ def normalize_key(key: str) -> str:
 def self_test(hypr, wait_s: float = 4.0) -> str:
     """Prueba real: abre una ventana propia, enfoca y escribe texto."""
     import time as _t
-    title = "deft-kbd-test"
+    title = "dextera-kbd-test"
     hypr.exec_cmd(f"alacritty --title {title} -e bash")
     deadline = _t.time() + wait_s
     win = None
@@ -98,7 +98,7 @@ def self_test(hypr, wait_s: float = 4.0) -> str:
         _t.sleep(0.6)
         hypr.focus_window(win)
         _t.sleep(0.4)
-        type_text("deft-kbd-ok")
+        type_text("dextera-kbd-ok")
         _t.sleep(0.6)
         press_key("ctrl+shift+u")  # no-op visible: prueba combos sin riesgo
         _t.sleep(0.3)

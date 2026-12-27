@@ -4,16 +4,16 @@ from __future__ import annotations
 import argparse
 import sys
 
-from deft import __version__
-from deft.config import Config
+from dextera import __version__
+from dextera.config import Config
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="deft",
-        description="Deft: beautiful hands para tu escritorio Hyprland/Wayland con cualquier IA.",
+        prog="dextera",
+        description="Dextera: beautiful hands para tu escritorio Hyprland/Wayland con cualquier IA.",
     )
-    ap.add_argument("--version", action="version", version=f"deft {__version__}")
+    ap.add_argument("--version", action="version", version=f"dextera {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_run = sub.add_parser("run", help="ejecutar una tarea actuando en el escritorio")
@@ -36,15 +36,15 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "doctor":
-        from deft.doctor import doctor
+        from dextera.doctor import doctor
         return doctor()
 
     if args.cmd == "hands-test":
-        from deft.hands.selftest import hands_test
+        from dextera.hands.selftest import hands_test
         return hands_test()
 
     if args.cmd == "windows":
-        from deft.hands.hyprland import Hyprland
+        from dextera.hands.hyprland import Hyprland
         for w in Hyprland().clients():
             if w.hidden or w.size[0] == 0:
                 continue
@@ -55,15 +55,15 @@ def main(argv: list[str] | None = None) -> int:
     cfg = Config.load()
     if args.cmd == "run":
         cfg.dry_run = cfg.dry_run or args.dry_run
-    from deft.hands.api import HandsAPI
-    from deft.hands.hyprland import Hyprland
-    from deft.brain.providers import make_provider
+    from dextera.hands.api import HandsAPI
+    from dextera.hands.hyprland import Hyprland
+    from dextera.brain.providers import make_provider
 
     try:
         provider = make_provider(cfg)
     except Exception as e:
         print(f"error de configuracion del proveedor: {e}", file=sys.stderr)
-        print("ejemplo de ~/.config/deft/config.toml:", file=sys.stderr)
+        print("ejemplo de ~/.config/dextera/config.toml:", file=sys.stderr)
         print(EXAMPLE_TOML, file=sys.stderr)
         return 2
 
@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     hands = HandsAPI(dry_run=cfg.dry_run, on_destructive=confirm)
 
     if args.cmd in ("ask", "guide"):
-        from deft.guide import guide_question
+        from dextera.guide import guide_question
         try:
             res = guide_question(hands, provider, args.question, show=(args.cmd == "guide"))
         except Exception as e:
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     # run
-    from deft.brain.loop import DriveLoop
+    from dextera.brain.loop import DriveLoop
     loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns)
     result = loop.run(args.task)
     print("\n== resultado ==")
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 EXAMPLE_TOML = """\
-# ~/.config/deft/config.toml
+# ~/.config/dextera/config.toml
 [provider]
 kind = "openai-compatible"          # openai-compatible|anthropic|gemini|ollama|agent_cli
 model = "glm-4.6v"

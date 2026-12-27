@@ -15,8 +15,8 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from deft.brain.actions import extract_json
-from deft.brain.providers.base import SYSTEM_PROMPT_ES, Provider
+from dextera.brain.actions import extract_json
+from dextera.brain.providers.base import SYSTEM_PROMPT_ES, Provider
 
 
 class OpenAICompatibleProvider(Provider):

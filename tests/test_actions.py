@@ -1,7 +1,7 @@
 """Pruebas unitarias del parser de acciones."""
 import pytest
 
-from deft.brain.actions import extract_json, parse_action, validate_draw_spec
+from dextera.brain.actions import extract_json, parse_action, validate_draw_spec
 
 
 def test_click_valido():

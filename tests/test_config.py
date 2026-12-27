@@ -1,5 +1,5 @@
 """Pruebas del doctor y configuracion."""
-from deft.config import Config, ProviderConfig
+from dextera.config import Config, ProviderConfig
 
 
 def test_config_por_defecto():

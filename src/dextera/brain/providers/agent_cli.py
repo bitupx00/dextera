@@ -12,7 +12,7 @@ Ejemplos:
   script propio: command = "/home/yo/mi-agente.sh {prompt} {screenshot}"
 
 El agente DEBE responder en stdout con un objeto JSON de accion
-(ver deft/brain/actions.py). Si el agente responde con texto normal,
+(ver dextera/brain/actions.py). Si el agente responde con texto normal,
 se intentara extraer el primer JSON del texto.
 """
 from __future__ import annotations
@@ -23,8 +23,8 @@ import shlex
 import subprocess
 import tempfile
 
-from deft.brain.actions import extract_json
-from deft.brain.providers.base import SYSTEM_PROMPT_ES, Provider
+from dextera.brain.actions import extract_json
+from dextera.brain.providers.base import SYSTEM_PROMPT_ES, Provider
 
 
 class AgentCliProvider(Provider):

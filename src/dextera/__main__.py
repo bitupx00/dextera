@@ -1,6 +1,6 @@
 import sys
 
-from deft.cli import main
+from dextera.cli import main
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,7 +1,7 @@
 """Puntero virtual Wayland (zwlr_virtual_pointer_v1) sin root.
 
 Implementado con pywayland contra los bindings vendores en
-deft.wayland_protocols.ffwl. Funciona en Hyprland, Sway y cualquier
+dextera.wayland_protocols.ffwl. Funciona en Hyprland, Sway y cualquier
 compositor wlroots con wlr-virtual-pointer.
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 from typing import Callable
 
-from deft.hands.hyprland import Hyprland
+from dextera.hands.hyprland import Hyprland
 
 BTN_LEFT = 0x110
 BTN_RIGHT = 0x111
@@ -37,10 +37,10 @@ class VirtualPointer:
             return
         try:
             from pywayland.client import Display
-            from deft.wayland_protocols.ffwl.wlr_virtual_pointer_unstable_v1 import (
+            from dextera.wayland_protocols.ffwl.wlr_virtual_pointer_unstable_v1 import (
                 ZwlrVirtualPointerManagerV1,
             )
-            from deft.wayland_protocols.ffwl.wayland import WlSeat
+            from dextera.wayland_protocols.ffwl.wayland import WlSeat
         except ImportError as e:
             raise PointerError(
                 f"falta pywayland o los bindings: {e}. Instala con: pip install pywayland"
@@ -198,7 +198,7 @@ class VirtualPointer:
         prueba para no tocar ventanas del usuario.
         """
         hypr = hypr or self._hypr
-        title = "deft-selftest"
+        title = "dextera-selftest"
         hypr.exec_cmd(f"alacritty --title {title} -e bash")
         deadline = time.time() + 5
         win = None

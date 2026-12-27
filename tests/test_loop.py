@@ -2,9 +2,9 @@
 import json
 from unittest.mock import patch
 
-from deft.brain.loop import DriveLoop
-from deft.brain.providers.base import Provider
-from deft.hands.api import HandsAPI
+from dextera.brain.loop import DriveLoop
+from dextera.brain.providers.base import Provider
+from dextera.hands.api import HandsAPI
 
 
 class FakeProvider(Provider):

@@ -7,10 +7,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
-from deft.brain.actions import Action, parse_action
-from deft.brain.providers.base import Provider
-from deft.hands.api import HandsAPI
-from deft.hands.hyprland import Hyprland
+from dextera.brain.actions import Action, parse_action
+from dextera.brain.providers.base import Provider
+from dextera.hands.api import HandsAPI
+from dextera.hands.hyprland import Hyprland
 
 
 @dataclass
@@ -42,7 +42,7 @@ class DriveLoop:
     def run(self, task: str) -> RunResult:
         history: list[dict] = []
         turns: list[TurnLog] = []
-        shot_dir = "/tmp/deft"
+        shot_dir = "/tmp/dextera"
         os.makedirs(shot_dir, exist_ok=True)
 
         for turn in range(1, self.max_turns + 1):
