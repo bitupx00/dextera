@@ -81,8 +81,17 @@ fn instruct(text: &str) {
 }
 
 /// Abre el dashboard en una ventana de app de Chrome: flotante, fijada, arriba a la derecha del monitor derecho.
+fn which(bin: &str) -> bool {
+    if let Ok(path) = std::env::var("PATH") {
+        for d in path.split(':') { if std::path::Path::new(d).join(bin).exists() { return true; } }
+    }
+    false
+}
+
 pub fn open_window(url: &str, w: i32, h: i32) -> anyhow::Result<()> {
-    let mut c = std::process::Command::new("chrome");
+    let bin = ["google-chrome-stable", "google-chrome", "chromium", "chrome", "brave"]
+        .into_iter().find(|b| which(b)).unwrap_or("google-chrome");
+    let mut c = std::process::Command::new(bin);
     c.args(["--app", url, &format!("--window-size={w},{h}"), "--class=dextera-ui", "--name=Dextera"]);
     let _ = c.spawn()?;
     std::thread::sleep(std::time::Duration::from_millis(2500));

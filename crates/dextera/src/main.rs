@@ -6,7 +6,7 @@ mod supervisor;
 mod ui;
 mod web;
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
