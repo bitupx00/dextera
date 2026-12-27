@@ -37,6 +37,22 @@ cajones de suministros y un naufragio roto.
 - x3 SOLO cuando: todos atendidos, no hay peligro, nada en construccion
   urgente. Volver a pausa al ver un evento (asalto, radiomensaje, clima).
 
+## Controles completos (manual de uso)
+- Rueda del raton: ZOOM acercar/alejar (en mapa mundial y en la colonia).
+  En el mapa, acercate con scroll antes de clicar un tile: los tiles crecen
+  y se pueden elegir con precision.
+- Espacio: pausa / reanudar. Teclas 1, 2, 3: velocidad normal/x2/x3.
+- WASD o flechas: mover la camara. Arrastrar con boton central: desplazar.
+- Click izquierdo: seleccionar (tile, colono, objeto). Click derecho:
+  cancelar seleccion / orden.
+- Esc: menu del juego (no usar para salir).
+- Barra inferior del mapa mundial: Atras, Elegir lugar aleatorio, Facciones,
+  Siguiente. El panel izquierdo muestra bioma/terreno/temperatura del tile.
+- En la colonia, la barra inferior abre: Arquitectura, Zonas, Trabajo,
+  Opciones de tema, etc. Los menus de construccion usan arrastre para trazar.
+- El icono "+" arriba a la derecha (Asistente de aprendizaje) ensena
+  conceptos del juego con tutoriales interactivos.
+
 ## Reglas de oro
 - Nunca usar "Salir del juego".
 - Un click por accion; verificar el efecto con la captura siguiente.

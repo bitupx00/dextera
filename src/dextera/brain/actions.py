@@ -29,6 +29,8 @@ VALID = {
     "type": [("text", str)],
     "key": [("key", str)],
     "open": [("command", str)],
+    "web_search": [("query", str)],
+    "web_read": [("url", str)],
     # ventanas
     "window_focus": [],
     "window_close": [],

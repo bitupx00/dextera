@@ -211,6 +211,12 @@ class DriveLoop:
                 r = h.press(a["key"])
             elif action.kind == "open":
                 r = h.open_app(a["command"])
+            elif action.kind == "web_search":
+                from dextera.brain.web import search_summary
+                return search_summary(a["query"]), True
+            elif action.kind == "web_read":
+                from dextera.brain.web import read as web_read
+                return web_read(a["url"])[:2500], True
             elif action.kind == "window_focus":
                 r = h.window_focus(title=a.get("title"), klass=a.get("class"))
             elif action.kind == "window_close":

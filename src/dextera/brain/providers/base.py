@@ -37,6 +37,13 @@ Recibes una captura de pantalla y una tarea. Responde SOLO con un objeto JSON (s
   {"action":"key","key":"ctrl+s"}                          combos con '+': ctrl, alt, shift, super; teclas: Return, Tab, Escape, Up, Down...
   {"action":"open","command":"kate"}                       lanza un comando (sh -c)
 
+== APRENDER DE INTERNET (cuando no sepas algo, INVESTIGA) ==
+  {"action":"web_search","query":"rimworld controles teclado"}     busca en la web
+  {"action":"web_read","url":"https://..."}                        lee una pagina concreta
+  Destila lo aprendido en una note para tenerlo presente en turnos futuros.
+  Si no sabes como se juega algo o que significan los controles, BUSCALO
+  primero en vez de adivinar clicks.
+
 == ACCIONES DE VENTANAS ==
   {"action":"window_focus","title":"texto del titulo"}     (o "class":"Alacritty")
   {"action":"window_close","title":"...","force":false}
