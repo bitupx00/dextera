@@ -57,7 +57,10 @@ class Hud:
         tk.Label(top, text=" DEXTERA ", fg=ACCENT, bg=BG, font=fb).pack(side="left")
         self.state = tk.Label(top, text="sin agente", fg=DIM, bg=BG, font=f)
         self.state.pack(side="left", padx=8)
-        self.task = tk.Label(top, text="", fg=FG, bg=BG, font=f, anchor="w")
+        # wraplength acota el ancho del HUD: la barra NO debe tapar el reloj
+        # del juego (arriba a la derecha) ni la barra de colonos (arriba izq.)
+        self.task = tk.Label(top, text="", fg=FG, bg=BG, font=f, anchor="w",
+                             wraplength=430, justify="left", width=52)
         self.task.pack(side="left", fill="x", expand=True)
 
         mid = tk.Frame(self.root, bg=BG)
