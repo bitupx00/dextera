@@ -157,7 +157,7 @@ python tests/integration_grid.py # cuadrícula 2x2 de ventanas exacta al píxel
 - **Contribuir** (`CONTRIBUTING.md`): buscamos colaboradores y maintainers — sobre todo adaptadores Windows/macOS, CI y políticas de decisión con evidencia de sesiones reales.
 - **Apoyar**: GitHub Sponsors (`github.com/sponsors/bitupx00`) o PayPal — los fondos van a los adaptadores multi-OS y CI con escritorio real. Todo sigue siendo MIT.
 
-[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](PAYPAL_DONATE_URL)
+[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](https://paypal.me/MBitupx)
 
 ## Licencia
 

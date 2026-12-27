@@ -157,7 +157,7 @@ python tests/integration_grid.py # pixel-exact 2x2 window grid
 - **Contribute** (`CONTRIBUTING.md`): we're looking for collaborators and maintainers — especially Windows/macOS adapters, CI, and decision policies backed by real-session evidence.
 - **Support**: GitHub Sponsors (`github.com/sponsors/bitupx00`) or PayPal — funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
 
-[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](PAYPAL_DONATE_URL)
+[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](https://paypal.me/MBitupx)
 
 ## License
 
