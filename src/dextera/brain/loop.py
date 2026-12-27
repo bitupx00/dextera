@@ -1,6 +1,7 @@
 """Bucle percibir -> decidir -> actuar -> verificar."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import time
@@ -39,23 +40,36 @@ class DriveLoop:
         self.max_turns = max_turns
         self._log = log or (lambda m: print(m, flush=True))
 
+    # ancho maximo enviado al modelo; evita el error clasico de coordenadas
+    # cuando el proveedor reescala imagenes muy anchas por dentro
+    MAX_SHOT_W = 1568
+
     def run(self, task: str) -> RunResult:
         history: list[dict] = []
         turns: list[TurnLog] = []
         shot_dir = "/tmp/dextera"
         os.makedirs(shot_dir, exist_ok=True)
+        repeats = 0
+        last_sig = None
 
         for turn in range(1, self.max_turns + 1):
-            png = self.hands.screenshot()
+            png, coord_scale = self._prepare_shot(self.hands.screenshot())
+            if hasattr(self.provider, "image_size"):
+                self.provider.image_size = getattr(self, "_last_image_size", None)
             shot_path = os.path.join(shot_dir, f"turn-{turn:02d}.png")
             with open(shot_path, "wb") as f:
                 f.write(png)
 
             windows = self.hands.list_windows()
+            observation_extra = ""
+            if repeats >= 2:
+                observation_extra = (f" ADVERTENCIA: ya repetiste la misma accion {repeats} veces "
+                                     "sin efecto aparente. Revisa la captura: o las coordenadas "
+                                     "estan mal o el elemento no responde; elige otra estrategia.")
             raw = None
             for intento, espera in enumerate((5, 15, 30), 1):
                 try:
-                    raw = self.provider.decide(png, task, history, windows)
+                    raw = self.provider.decide(png, task + observation_extra, history, windows)
                     break
                 except Exception as e:
                     self._log(f"[turno {turn}] error del cerebro (intento {intento}/3): {e}")
@@ -65,6 +79,14 @@ class DriveLoop:
             assert raw is not None
 
             action = parse_action(raw)
+            if action is not None and coord_scale != 1.0:
+                action = self._rescale(action, coord_scale)
+            sig = json.dumps({"action": action.kind, **action.args}, sort_keys=True) if action else None
+            if sig is not None and sig == last_sig:
+                repeats += 1
+            else:
+                repeats = 0
+                last_sig = sig
             if action is None:
                 self._log(f"[turno {turn}] accion invalida: {raw!r}")
                 history.append({"action": raw, "observation": "accion invalida, usa el esquema"})
@@ -85,6 +107,43 @@ class DriveLoop:
             time.sleep(0.6)  # dejar que la UI reaccione antes de la proxima captura
 
         return RunResult(False, f"se agotaron los {self.max_turns} turnos", turns)
+
+    @classmethod
+    def _prepare_shot(cls, png: bytes) -> tuple[bytes, float]:
+        """Downscale del screenshot y factor para convertir coordenadas de vuelta.
+
+        Devuelve (png_escalado, escala_modelo->real). Si no hay Pillow o no
+        hace falta, (png_original, 1.0).
+        """
+        try:
+            from PIL import Image
+        except ImportError:
+            return png, 1.0
+        try:
+            img = Image.open(io.BytesIO(png))
+            w, h = img.size
+        except Exception:
+            return png, 1.0
+        if w <= cls.MAX_SHOT_W:
+            return png, 1.0
+        scale = cls.MAX_SHOT_W / w
+        img2 = img.resize((cls.MAX_SHOT_W, int(h * scale)))
+        buf = io.BytesIO()
+        img2.save(buf, "PNG")
+        self._last_image_size = (cls.MAX_SHOT_W, int(h * scale))
+        return buf.getvalue(), 1.0 / scale
+
+    @staticmethod
+    def _rescale(action, factor: float):
+        """Convierte coordenadas del espacio de la imagen al layout real."""
+        coord_keys = {"x", "y", "x0", "y0", "x1", "y1"}
+        args = dict(action.args)
+        for k in coord_keys & args.keys():
+            try:
+                args[k] = int(round(float(args[k]) * factor))
+            except (TypeError, ValueError):
+                pass
+        return Action(action.kind, args)
 
     def _execute(self, action: Action) -> tuple[str, bool]:
         h = self.hands

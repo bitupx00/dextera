@@ -52,11 +52,13 @@ class OpenAICompatibleProvider(Provider):
         except (KeyError, IndexError) as e:
             raise RuntimeError(f"respuesta malformada del proveedor: {str(data)[:300]}") from e
 
+    image_size: tuple[int, int] | None = None
+
     def decide(self, screenshot_png: bytes, task: str, history: list[dict],
                windows: list[dict] | None = None) -> dict:
         user_content: list[dict] = [
             {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{self.b64(screenshot_png)}"}},
-            {"type": "text", "text": self._build_user_text(task, history, windows)},
+            {"type": "text", "text": self._build_user_text(task, history, windows, self.image_size)},
         ]
         messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
         # historial breve de acciones previas para no repetir
@@ -71,9 +73,12 @@ class OpenAICompatibleProvider(Provider):
             raise RuntimeError(f"el modelo no devolvio JSON de accion: {raw[:300]!r}")
         return parsed
 
-    @staticmethod
-    def _build_user_text(task: str, history: list[dict], windows: list[dict] | None) -> str:
+    def _build_user_text(self, task: str, history: list[dict], windows: list[dict] | None,
+                         image_size: tuple[int, int] | None = None) -> str:
         parts = [f"TAREA: {task}"]
+        if image_size:
+            parts.append(f"La imagen esta escalada a {image_size[0]}x{image_size[1]} pixeles: "
+                         "entrega TODAS las coordenadas EN ESE MISMO espacio de imagen.")
         if history:
             last = history[-1]
             parts.append(f"ultima accion ejecutada: {json.dumps(last.get('action'), ensure_ascii=False)} -> {last.get('observation', '')}")
