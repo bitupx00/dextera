@@ -226,7 +226,7 @@ def open_window(url: str, width: int = 980, height: int = 520) -> bool:
         subprocess.run(["hyprctl", "dispatch", cmd], capture_output=True)
     time.sleep(0.6)  # flotar antes de mover: mover una ventana fijada no cruza monitores
     for cmd in (
-        f'hl.dsp.window.move({{window="{sel}", x=24, y=8}})',
+        f'hl.dsp.window.move({{window="{sel}", x={3840 - width - 24}, y=36}})',
         f'hl.dsp.window.resize({{window="{sel}", x={width}, y={height}}})',
         f'hl.dsp.window.pin({{window="{sel}", action="on"}})',
     ):
