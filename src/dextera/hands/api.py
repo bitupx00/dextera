@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import time
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -234,6 +235,24 @@ class HandsAPI:
             return d
         self.hypr.focus_workspace(name)
         return ActionResult(True, "workspace", name)
+
+    # ------------------------------------------------------------- frente
+    def ensure_front(self, app_class: str) -> bool:
+        """Garantiza que una ventana de `app_class` este mapeada y enfocada
+        (Hyprland cambia al workspace que la contiene). Devuelve False si no
+        existe o no se pudo traer: entonces NO se debe clicar."""
+        try:
+            win = self.hypr.find_client(klass=app_class)
+            if win is None:
+                return False
+            activo = self.hypr.active_window()
+            if activo is None or app_class.lower() not in activo.klass.lower():
+                self.hypr.focus_window(win)
+                time.sleep(0.5)
+                activo = self.hypr.active_window()
+            return activo is not None and app_class.lower() in activo.klass.lower()
+        except Exception:
+            return False
 
     # ------------------------------------------------------------- limpieza
     def close(self) -> None:

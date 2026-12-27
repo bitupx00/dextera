@@ -24,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
                        help="no pedir confirmacion en acciones destructivas")
     p_run.add_argument("--region", default=None,
                        help="area de juego X,Y,W,H: recorta la captura y mejora la precision")
+    p_run.add_argument("--target-app", default=None,
+                       help="clase de ventana que debe estar delante al actuar (ej: rimworld)")
 
     p_ask = sub.add_parser("ask", help="preguntar que hay en la pantalla (solo mirar)")
     p_ask.add_argument("question")
@@ -44,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     p_auto.add_argument("--max-turns", type=int, default=None)
     p_auto.add_argument("--yes", "-y", action="store_true")
     p_auto.add_argument("--region", default="0,0,1920,1080")
+    p_auto.add_argument("--target-app", default=None)
     p_auto.add_argument("--interval", type=float, default=45.0)
 
     sub.add_parser("hud", help="barra de control: pausa, detener, instruir al agente en vivo")
@@ -103,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         th.start()
         print("== dextera autonomous: agente + supervisor corriendo ==")
         loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns,
-                         region=region, memory=memory)
+                         region=region, memory=memory, target_app=args.target_app)
         result = loop.run(args.task)
         stop.set()
         print("\n== resultado ==")
@@ -170,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     from dextera.brain.memory import SessionMemory
     memory = SessionMemory()
     loop = DriveLoop(hands, provider, max_turns=args.max_turns or cfg.max_turns,
-                     region=region, memory=memory)
+                     region=region, memory=memory, target_app=getattr(args, "target_app", None))
     result = loop.run(args.task)
 
     # AUTOMEJORA: reflexion al final; extrae lecciones para el proximo intento

@@ -40,6 +40,7 @@ VALID = {
     "open": [("command", str)],
     "web_search": [("query", str)],
     "web_read": [("url", str)],
+    "save_knowledge": [("name", str), ("text", str)],
     # ventanas
     "window_focus": [],
     "window_close": [],

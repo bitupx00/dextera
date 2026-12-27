@@ -42,12 +42,14 @@ class DriveLoop:
     def __init__(self, hands: HandsAPI, provider: Provider, max_turns: int = 12,
                  log: Callable[[str], None] | None = None,
                  region: tuple[int, int, int, int] | None = None,
-                 memory: "SessionMemory | None" = None) -> None:
+                 memory: "SessionMemory | None" = None,
+                 target_app: str | None = None) -> None:
         self.hands = hands
         self.provider = provider
         self.max_turns = max_turns
         self.region = region  # (x, y, w, h) del area de juego en coords globales
         self.memory = memory
+        self.target_app = target_app  # clase de ventana que debe estar delante al actuar
         self._log = log or (lambda m: print(m, flush=True))
 
     # ancho maximo enviado al modelo; evita el error clasico de coordenadas
@@ -72,6 +74,22 @@ class DriveLoop:
         last_sig = None
 
         for turn in range(1, self.max_turns + 1):
+            # --- control desde el HUD (F2 pausa / F3 detener) ---
+            os.makedirs(HUD_DIR, exist_ok=True)
+            if os.path.exists(f"{HUD_DIR}/hud-stop"):
+                self._log("[hud] detenido por el usuario")
+                if self.memory is not None:
+                    self.memory.save()
+                self._publish_status(turn, task, "stopped")
+                return RunResult(True, "detenido por el usuario desde el HUD", turns)
+            while os.path.exists(f"{HUD_DIR}/hud-pause"):
+                if not getattr(self, "_pause_logged", False):
+                    self._log("[hud] EN PAUSA (F2 o el HUD reanudan)")
+                    self._pause_logged = True
+                    self._publish_status(turn, task, "running", paused=True)
+                time.sleep(0.5)
+            self._pause_logged = False
+            self._publish_status(turn, task, "running")
             shot = self.hands.screenshot(region=self.region)
             png, coord_scale, img_size = self._prepare_shot(shot)
             if hasattr(self.provider, "image_size"):
@@ -94,7 +112,7 @@ class DriveLoop:
                         "no tuvo efecto: verificar el objetivo real en la captura antes de reintentar")
             prompt_task = task + observation_extra
             if self.memory is not None:
-                mem_block = self.memory.render()
+                mem_block = self.memory.render(task)
                 if mem_block:
                     prompt_task += "\n\n" + mem_block
                     self._log(f"[turno {turn}] memoria inyectada: "
@@ -141,13 +159,7 @@ class DriveLoop:
                                  observation, ok, shot_path))
 
             if action.kind == "done":
-                try:
-                    with open(f"{HUD_DIR}/status.json", "w") as f:
-                        json.dump({"turn": turn, "max_turns": self.max_turns,
-                                   "state": "done", "task": task[:160],
-                                   "paused": False}, f)
-                except Exception:
-                    pass
+                self._publish_status(turn, task, "done")
                 if self.memory is not None:
                     self.memory.save()
                 return RunResult(True, str(action.args.get("summary", "tarea terminada")), turns)
@@ -212,10 +224,30 @@ class DriveLoop:
             args[k] = v
         return Action(action.kind, args)
 
+    def _publish_status(self, turn: int, task: str, state: str, paused: bool = False) -> None:
+        try:
+            with open(f"{HUD_DIR}/status.json", "w") as f:
+                json.dump({"turn": turn, "max_turns": self.max_turns, "state": state,
+                           "task": task[:160], "paused": paused}, f)
+        except Exception:
+            pass
+
+    POINTER_ACTIONS = {"click", "double_click", "drag", "scroll", "move_cursor", "type", "key"}
+
     def _execute(self, action: Action) -> tuple[str, bool]:
         h = self.hands
         a = action.args
         try:
+            # guard: no clicar a ciego si la app objetivo no esta delante
+            if self.target_app and action.kind in self.POINTER_ACTIONS:
+                if not h.ensure_front(self.target_app):
+                    return (f"la app '{self.target_app}' no esta visible; se intento traer "
+                            "al frente: repite la accion en el proximo turno"), False
+            if action.kind == "save_knowledge":
+                if self.memory is None:
+                    return "sin memoria para guardar conocimiento", False
+                self.memory.save_app_knowledge(str(a.get("name", "app")), str(a.get("text", "")))
+                return f"conocimiento guardado: {a.get('name', 'app')}", True
             if action.kind == "click":
                 r = h.click(a["x"], a["y"], a.get("button", "left"))
             elif action.kind == "double_click":
