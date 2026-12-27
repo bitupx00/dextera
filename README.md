@@ -1,165 +1,171 @@
-# Dextera
+<p align="center">
+  <img src="docs/assets/dextera-avatar.png" alt="Dextera" width="128">
+</p>
+<h1 align="center">Dextera</h1>
+<p align="center"><strong>Beautiful hands for your desktop.</strong></p>
+<p align="center">An autonomous desktop agent that sees, reasons and acts — on Hyprland/Wayland, with any AI model or CLI agent.</p>
 
-<img src="docs/assets/dextera-logo.png" alt="Dextera" width="150" align="right" />
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-c9a961.svg"></a>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-69%20passing-5cbf7a.svg">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg">
+  <img alt="Compositor" src="https://img.shields.io/badge/Hyprland-0.56%20%7C%200.57%2B-48b8c8.svg">
+  <img alt="Brains" src="https://img.shields.io/badge/brain-any%20OpenAI--compatible%20%7C%20Claude%20%7C%20Gemini%20%7C%20Ollama%20%7C%20CLI%20agent-8da2c0.svg">
+  <a href="README.es.md"><img alt="Español" src="https://img.shields.io/badge/LEEME-en%20espa%C3%B1ol-e0c17f.svg"></a>
+</p>
 
-**Beautiful hands for your desktop.**
-An autonomous agent that *sees* your screen, *reasons* with the AI model of your choice and *touches* the desktop: clicks, typing, windows, workspaces. No root, 100% Wayland.
+<p align="center">
+  <img src="docs/assets/dashboard.png" alt="Dextera dashboard: live status, controls, activity feed, lessons and live instructions" width="820">
+</p>
+<p align="center"><sub>The Dextera dashboard — live status, pause/stop, activity feed, the agent's lessons and notes, and a box to instruct it mid-run.</sub></p>
 
-🇬🇧 English | 🇪🇸 [Español](README.es.md)
+---
 
-```
-   ┌─────────┐    image    ┌──────────┐  action JSON   ┌─────────────┐
-   │  EYES   │────────────>│  BRAIN   │───────────────>│    HANDS    │
-   │  (grim) │             │ (any model│                │ (Wayland +  │
-   └─────────┘             │  or agent)│                │  Hyprland)  │
-        ^                   └──────────┘                └─────────────┘
-        └────────────── verify ◄─────────────────────────────┘
-```
+## Why
 
-## Why another desktop agent
+Most "computer-use" agents are cloud services that screenshot your desktop and send it somewhere. **Dextera is the opposite**: it runs entirely on your machine, drives your compositor natively (no root), and lets you plug in **any** brain — a frontier model, a local Ollama model, or your own CLI agent.
 
-- **Any brain**: GLM (z.ai), OpenRouter, OpenAI, Anthropic, Gemini, local Ollama… and **any CLI agent** (Hermes, OpenClaw, Claude Code, Codex, your own script) through the `agent_cli` adapter.
-- **Real hands**: `zwlr_virtual_pointer_v1` virtual pointer (pywayland, no root), `wtype` keyboard, full window management through Hyprland IPC — supporting **both APIs** (classic dispatchers ≤0.56 and Lua `hl.dsp.*` ≥0.57).
-- **Conscious, not scripted**: it plans with prerequisites (gather materials *before* building), verifies before committing, pauses real-time apps while it deliberates, reads the program's own clock, puts critical needs first, and has a stopping rule.
-- **Self-improving**: persistent lessons, working notes, end-of-run reflection, a live supervisor that injects corrections, its own web research (`web_search`/`web_read`) and per-app manuals it writes for itself (`save_knowledge`).
-- **Coordinate grid (Set-of-Mark)** drawn on every screenshot: the model reads real screen coordinates from labeled gridlines — no scale confusion.
-- **Safe by default**: `--dry-run` never touches the desktop, destructive actions require confirmation, `--target-app` refuses to click when the app isn't in front.
+| | |
+|---|---|
+| 🧠 **Any brain** | OpenAI-compatible endpoints (GLM, OpenRouter, vLLM, LM Studio), Anthropic, Gemini, local Ollama, or any CLI agent (Hermes, OpenClaw, Claude Code, Codex, your script). |
+| ✋ **Real hands** | Virtual pointer and keyboard via Wayland protocols, full window management over Hyprland IPC (both the classic and the new Lua API). |
+| 🧭 **Conscious, not scripted** | It plans with prerequisites (gather wood *before* building), verifies before committing, pauses real-time apps while deliberating, reads the program's own clock, puts critical needs first, and knows when to stop. |
+| 📈 **Self-improving** | Persistent lessons, working notes, end-of-run reflection, a live supervisor that injects corrections, its own web research, and per-app manuals it writes for itself. |
+| 🎯 **Grounded clicks** | A labeled coordinate grid (Set-of-Mark) is drawn on every screenshot, so the model reads real screen coordinates. |
+| 🛡️ **Safe by default** | `--dry-run` touches nothing, destructive actions ask first, `--target-app` refuses to click outside the target window, screenshots live in a private 0700 dir. |
+| 🖥️ **A real dashboard** | Live status, pause/stop, activity feed, lessons and notes, and a box to instruct the agent mid-run. Global hotkeys F1/F2/F3. |
 
-## Install (Arch / Omarchy / CachyOS)
+## Install
+
+Arch / Omarchy / CachyOS:
 
 ```bash
-sudo pacman -S --needed grim wtype          # eyes and keyboard
+sudo pacman -S --needed grim wtype
 git clone https://github.com/bitupx00/dextera && cd dextera
-pip install -e '.[guide]'                   # guide mode needs Pillow
-dextera doctor                              # environment diagnosis
-dextera hands-test                          # safe 6-test integration run on your desktop
+pip install -e '.[guide]'
+dextera doctor && dextera hands-test
 ```
 
-Other distros: install `grim`, `wtype`, Hyprland (or a wlroots compositor) and `pip install pywayland`.
+Other distros: install `grim`, `wtype`, Hyprland (or any wlroots compositor) and `pip install pywayland`.
 
-## Configure your brain
-
-`~/.config/dextera/config.toml` — the API key ALWAYS comes from the environment, never from the file:
+## Quick start
 
 ```toml
+# ~/.config/dextera/config.toml — the API key always comes from the environment
 [provider]
-kind = "openai-compatible"            # any /chat/completions endpoint with vision
-model = "glm-5.4"                     # GLM-5.4 grounds clicks with <16 px error
+kind = "openai-compatible"
+model = "glm-5.4"                   # or any vision model you have
 base_url = "https://api.z.ai/api/paas/v4"
-api_key_env = "Z_AI_API_KEY"          # export Z_AI_API_KEY=...
-
-# Alternatives:
-# kind = "anthropic"     model = "claude-sonnet-4-5"      env: ANTHROPIC_API_KEY
-# kind = "gemini"        model = "gemini-2.5-flash"       env: GEMINI_API_KEY
-# kind = "ollama"        model = "qwen2.5vl:7b"           local, no key
-# kind = "agent_cli"     command = "hermes -p {prompt}"   any CLI agent
-# kind = "agent_cli"     command = "openclaw agent --message {prompt}"
-
-[general]
-max_turns = 12
-confirm_destructive = true
+api_key_env = "Z_AI_API_KEY"
 ```
-
-## Usage
 
 ```bash
-dextera run "Open kate and type hello world"     # act on the desktop (with verification)
-dextera run --dry-run "..."                       # plan only, touch nothing
-dextera run --target-app kate "..."               # never clicks outside the app
-dextera ask "how many windows are open?"          # look and answer only
-dextera guide "circle the X button"               # annotated floating screenshot (mpv)
-dextera windows                                   # list windows as Dextera sees them
-dextera doctor                                    # diagnosis
-dextera hands-test                                # 6 safe real tests
+export Z_AI_API_KEY=...
+dextera ui &                                   # dashboard
+dextera autonomous "Open Firefox and search for Hyprland" --target-app firefox
 ```
 
-## Autonomous system (agent + supervisor + memory + HUD)
+More commands:
 
 ```bash
-dextera autonomous "goal in natural language"     # agent + supervisor in one process
-dextera hud                                       # floating control bar at the top
+dextera run "..." --dry-run            # plan only, touch nothing
+dextera ask "how many windows are open?"
+dextera guide "circle the close button" # annotated floating screenshot
+dextera windows · dextera doctor · dextera hands-test
 ```
 
-- **Self-improvement memory**: persistent lessons (`~/.config/dextera/lessons.json`, reloaded every turn) + the model's working notes (`note` field) + per-app manuals (`~/.config/dextera/apps/`, auto-injected when the task mentions the app).
-- **Live supervisor** (`dextera watch` or inside `autonomous`): audits the screen every N seconds and, if it sees you stuck, injects the correction for the very next turn.
-- **Reflection**: at the end of each run it extracts lessons from its own failures.
-- **Web research**: `web_search` / `web_read` actions (game wikis, Wikipedia, any page) — if it doesn't know something, it looks it up.
-- **HUD**: status/turn/goal, Pause, Stop, live instructions (type → the agent reads it next turn) and a lesson viewer. Global Hyprland hotkeys: **F1 help · F2 pause/resume · F3 stop**.
-
-## How it works (perceive → decide → act → verify)
-
-1. **See**: `grim` captures the app region; a labeled coordinate grid is drawn on top.
-2. **Decide**: the brain gets the screenshot + open windows + lessons + notes + history and returns ONE JSON action (`click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`…).
-3. **Act**: `dextera.hands` executes with the virtual pointer / wtype / Hyprland IPC — only if the target app is in front.
-4. **Verify**: new screenshot; the brain decides whether the effect happened or corrects.
-
-Full action schema: `src/dextera/brain/actions.py` — the model is asked for **JSON only**; the parser tolerates markdown fences, surrounding text and sloppy JSON.
-
-## Brain = your CLI agent (Hermes, OpenClaw, …)
+<details>
+<summary><strong>Other brains</strong> (Anthropic, Gemini, Ollama, your CLI agent)</summary>
 
 ```toml
-[provider]
+# Anthropic / Gemini / Ollama
+kind = "anthropic"   model = "claude-sonnet-4-5"   api_key_env = "ANTHROPIC_API_KEY"
+kind = "gemini"      model = "gemini-2.5-flash"    api_key_env = "GEMINI_API_KEY"
+kind = "ollama"      model = "qwen2.5vl:7b"        base_url  = "http://127.0.0.1:11434/v1"
+
+# Any CLI agent: {prompt} gets the task + context, {screenshot} the image path.
+# It only has to print one action JSON on stdout.
 kind = "agent_cli"
-command = "hermes -p {prompt}"           # or: openclaw agent --message {prompt}
+command = "hermes -p {prompt}"        # or: openclaw agent --message {prompt}
 ```
 
-`{prompt}` receives the task + history + window list; `{screenshot}` is the path of the current image. Your agent only has to print an action JSON on stdout (plain text works too: Dextera extracts the first JSON).
+</details>
 
-## Architecture
+## How it works
 
-```
-src/dextera/
-├── hands/            # THE HANDS (no AI, 100% deterministic)
-│   ├── pointer.py    #   zwlr_virtual_pointer_v1 via pywayland (move/click/scroll/drag)
-│   ├── keyboard.py   #   wtype: text and combos (ctrl+s, super+Return…)
-│   ├── hyprland.py   #   IPC: JSON queries + Lua dispatch (0.57+) and classic (0.56-)
-│   ├── screen.py     #   grim (full/region)
-│   └── api.py        #   high-level API = the brain's action vocabulary
-├── brain/            # THE BRAIN (pluggable)
-│   ├── providers/    #   openai-compatible | anthropic | gemini | ollama | agent_cli
-│   ├── actions.py    #   schema + tolerant JSON action parser
-│   ├── memory.py     #   lessons, notes, per-app knowledge
-│   ├── web.py        #   search + page reading for the agent
-│   └── loop.py       #   grid overlay, HUD hooks, target guard, verification loop
-├── supervisor.py     # live auditor that injects corrections
-├── hud.py            # floating control bar (pause/stop/instructions)
-├── guide.py          # guide mode: annotated floating screenshot
-├── doctor.py         # environment diagnosis
-└── cli.py            # dextera run|autonomous|watch|hud|ask|guide|doctor|hands-test|windows
+```mermaid
+flowchart LR
+  S[grim capture<br/>+ coordinate grid] --> B{Brain<br/>model or CLI agent}
+  M[(Lessons · Notes<br/>App manuals)] --> B
+  B -->|one JSON action| L[Loop<br/>verify · HUD hooks · target guard]
+  L --> H[Hands<br/>pointer · keyboard · windows]
+  H --> S
+  L -->|events| U[Dashboard<br/>status · feed · controls]
+  U -->|pause / stop / instruct| M
+  W[Supervisor<br/>live audit] -->|corrections| M
+  R[web_search / web_read] --> B
 ```
 
-## Security (honest threat model)
+Every turn the brain returns **one** action — `click`, `type`, `key`, `window_move`, `web_search`, `save_knowledge`, `done`… The loop executes it only if the target app is in front, verifies the effect on the next screenshot, and records an event for the dashboard. The full schema lives in `src/dextera/brain/actions.py`.
 
-- The brain sees YOUR SCREEN and can run commands (`open`) and type text: **don't leave secrets visible** and keep `confirm_destructive = true` (running commands always asks).
-- `window_close` / `window_kill` ask for confirmation in the terminal (or `--yes`).
-- API keys travel only through the environment (`api_key_env`), never in config.toml or logs.
-- Screenshots are written to a private 0700 per-session directory and deleted afterwards.
-- Malicious on-screen content (prompt injection) is an inherent risk of vision agents: `--dry-run` lets you audit the plan first — and dry-run truly touches nothing.
-- Two adversarial audits (security + logic) were applied: see `docs/auditoria/`.
+<details>
+<summary><strong>Decision policy</strong> (what "conscious" means here)</summary>
 
-## Honest status and limitations
+The system prompt encodes rules that were each earned in real sessions:
 
-- Thoroughly tested on **Hyprland 0.57.2 + Omarchy/CachyOS** (native Wayland, NVIDIA, dual 1920×1080).
-- Fractional monitor scaling: use scale 1 (grim and pointer coordinates assume a 1:1 layout). Sway/wlroots should work (same protocols); GNOME/KDE need a different stack (see roadmap).
-- Guide mode draws on a screenshot (no live overlay yet).
-- Voice: not included yet (roadmap: local STT with whisper.cpp).
-- Game demos are hard: our RimWorld runs are documented honestly, failures included, in `docs/postmortem-rimworld.md`.
+1. Read the whole screen before acting; banners usually say exactly what is missing.
+2. A grey button means a pending requirement — find it (mode, selection, confirmation).
+3. Hover to read tooltips when unsure.
+4. Use in-app help / learning assistants.
+5. Lost? Go back or press Escape. Loading? Wait, don't click.
+6. Never repeat a click that had no effect; change strategy and leave a note.
+7. Leave notes (`note` field) — working memory across turns.
+8. Reason about defaults; don't accept them blindly.
+9. Plan with prerequisites before acting.
+10. Before building/creating, ask what it consumes and whether you have it.
+11. Verify against the *complete* list of needs before irreversible choices.
+12. In real-time environments, pause while deliberating; resume only to execute.
+13. Know the app first: research it and save a manual with `save_knowledge`.
+14. Stopping rule: at most 8 random re-rolls, then take the best seen.
+15. Coordinates come from the grid, as-is.
+16. Identify the *program's* clock; ignore system widgets.
+17. Critical needs first (food, warmth, health) over infrastructure.
 
-## Tests
+</details>
+
+<details>
+<summary><strong>Security</strong> (honest threat model)</summary>
+
+- The brain sees **your screen** and can run commands (`open`) and type. Don't leave secrets visible; running commands always asks for confirmation.
+- API keys travel only through the environment (`api_key_env`) — never in config files or logs.
+- Screenshots are written to a private per-session directory (0700) and deleted afterwards.
+- Malicious on-screen content (prompt injection) is an inherent risk of vision agents; `--dry-run` lets you audit a plan first, and dry-run truly touches nothing.
+- Two adversarial audits (security + logic) were applied with regression tests — see `docs/auditoria/`. Security reports: `SECURITY.md`.
+
+</details>
+
+## Status
+
+Thoroughly tested on **Hyprland 0.57.2 + Omarchy/CachyOS** (Wayland, NVIDIA, dual 1920×1080). Sway and other wlroots compositors should work with the same protocols; GNOME/KDE and Windows/macOS are planned adapters (see roadmap). Known limits: monitor scale 1; guide mode draws on a screenshot (live overlay pending); no voice yet.
+
+We document our failures as carefully as our wins — the RimWorld sessions, collapses included, are in `docs/postmortem-rimworld.md`.
 
 ```bash
-python -m pytest tests/          # 62 unit tests (actions, IPC, loop, CLI, memory, web, security, logic, HUD/guard)
-dextera hands-test               # 6 safe real tests on your desktop
-python tests/integration_grid.py # pixel-exact 2x2 window grid
+python -m pytest tests/            # 69 unit tests
+dextera hands-test                 # 6 safe real tests on your desktop
+python tests/integration_grid.py   # pixel-exact 2×2 window grid
 ```
 
-## Roadmap, contribute, support
+## Roadmap · Contribute · Support
 
-- **Roadmap** (`docs/ROADMAP.md`): per-OS hands adapters (GNOME/KDE Wayland, Windows, macOS, Android via scrcpy) on the same `hands` API.
-- **Contribute** (`CONTRIBUTING.md`): we're looking for collaborators and maintainers — especially Windows/macOS adapters, CI, and decision policies backed by real-session evidence.
-- **Support**: GitHub Sponsors (`github.com/sponsors/bitupx00`) or PayPal — funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
+- **Roadmap** — per-OS hands adapters (GNOME/KDE Wayland, Windows, macOS, Android via scrcpy) on the same `hands` API: `docs/ROADMAP.md`.
+- **Contribute** — we're looking for collaborators and maintainers, especially Windows/macOS, CI and decision policies backed by real sessions: `CONTRIBUTING.md`.
+- **Support** — GitHub Sponsors or PayPal. Funds go to the multi-OS adapters and real-desktop CI. Everything stays MIT.
 
-[![PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)](https://paypal.me/MBitupx)
+<p align="center">
+  <a href="https://github.com/sponsors/bitupx00"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/sponsor-bitupx00-e0c17f?logo=github-sponsors"></a>
+  <a href="https://paypal.me/MBitupx"><img alt="PayPal" src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"></a>
+</p>
 
 ## License
 
